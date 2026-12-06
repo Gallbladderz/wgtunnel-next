@@ -31,7 +31,7 @@ fun GettingStartedSection(onClick: (url: String) -> Unit, modifier: Modifier = M
         modifier = modifier.padding(horizontal = 40.dp).fillMaxSize(),
     ) {
         // Reusable empty state visual + main message
-        EmptyStateLottie(message = stringResource(R.string.no_tunnels_yet))
+        EmptyState(message = stringResource(R.string.no_tunnels_yet))
 
         Spacer(modifier = Modifier.height(16.dp))
 

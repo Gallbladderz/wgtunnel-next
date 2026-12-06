@@ -91,6 +91,7 @@ internal object BackupArchive {
             return DecodedBackup.WrongPlatform
         }
         val userVersion = sqliteUserVersion(database) ?: return DecodedBackup.Invalid
+        if (userVersion < 1) return DecodedBackup.Invalid
         if (manifest != null && manifest.schemaVersion != userVersion) return DecodedBackup.Invalid
         if (userVersion > appSchemaVersion || (manifest?.schemaVersion ?: 0) > appSchemaVersion) {
             return DecodedBackup.NewerVersion

@@ -12,6 +12,7 @@ on:
 
 jobs:
   notify:
+    if: github.repository == 'wgtunnel/android'
     runs-on: ubuntu-latest
     env:
       PROJECT_NAME: Android

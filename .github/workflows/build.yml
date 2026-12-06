@@ -7,7 +7,7 @@ on:
     inputs:
       build_type:
         type: choice
-        description: "Build type"
+        description: "Build type for upstream flavors. Next builds release."
         required: true
         default: debug
         options:
@@ -18,21 +18,17 @@ on:
         type: choice
         description: "Product flavor"
         required: true
-        default: fdroid
+        default: next
         options:
+          - next
           - fdroid
           - standalone
-    secrets:
-      SIGNING_KEY_ALIAS:
-        required: false
-      SIGNING_KEY_PASSWORD:
-        required: false
-      SIGNING_STORE_PASSWORD:
-        required: false
-      SERVICE_ACCOUNT_JSON:
-        required: false
-      KEYSTORE:
-        required: false
+      core_repository:
+        description: "Core fork as OWNER/REPOSITORY for Next"
+        type: string
+      core_revision:
+        description: "Full core commit SHA for Next"
+        type: string
   workflow_call:
     inputs:
       build_type:
@@ -62,6 +58,7 @@ env:
 
 jobs:
   build:
+    if: github.repository == 'wgtunnel/android' && inputs.flavor != 'next'
     runs-on: ubuntu-latest
     env:
       SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
@@ -131,3 +128,48 @@ jobs:
             app/build/outputs/apk/${{ inputs.flavor }}/${{ inputs.build_type }}/*.apk
           retention-days: 1
           if-no-files-found: warn
+
+  build-next:
+    if: github.event_name == 'workflow_dispatch' && inputs.flavor == 'next'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate core checkout inputs
+        env:
+          CORE_REPOSITORY: ${{ inputs.core_repository }}
+          CORE_REVISION: ${{ inputs.core_revision }}
+        run: |
+          [[ "$CORE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]
+          [[ "$CORE_REVISION" =~ ^[a-f0-9]{40}$ ]]
+      - uses: actions/checkout@v7.0.1
+        with:
+          path: android
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ inputs.core_repository }}
+          ref: ${{ inputs.core_revision }}
+          submodules: recursive
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install Android build packages
+        run: sdkmanager "platforms;android-37.1" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Check the recorded Core revision
+        run: test "$(git -C core rev-parse HEAD)" = "$(cat android/core-revision.txt)"
+      - name: Build unsigned Next release
+        working-directory: android
+        run: |
+          ./gradlew --include-build ../core :app:dependencyInsight \
+            --configuration nextReleaseRuntimeClasspath --dependency com.wgtunnel > local-core.txt
+          for module in backend backend-android-jni hevtunnel parser; do
+            grep -Eq "^com\\.wgtunnel:$module:[^ ]+ -> project ':core:$module'$" local-core.txt
+          done
+          ./gradlew --include-build ../core :app:assembleNextRelease
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: wgtunnel-next-unsigned
+          path: android/app/build/outputs/apk/next/release/*.apk
+          if-no-files-found: error

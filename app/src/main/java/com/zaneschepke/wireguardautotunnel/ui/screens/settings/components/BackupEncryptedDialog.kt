@@ -73,6 +73,9 @@ fun BackupEncryptionDialog(
                     ThemedSwitch(checked = encrypt, onClick = { encrypt = it })
                 }
 
+                if (!isRestore && !encrypt) {
+                    Text(stringResource(R.string.backup_unencrypted_keys))
+                }
                 if (encrypt) {
                     CustomTextField(
                         value = password,

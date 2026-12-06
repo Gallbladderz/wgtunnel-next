@@ -4,19 +4,33 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.room.RoomDatabase
+import com.wgtunnel.backend.Backend
 import com.zaneschepke.wireguardautotunnel.BuildConfig
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.core.orchestration.AutoTunnelCoordinator
 import com.zaneschepke.wireguardautotunnel.core.orchestration.TunnelCoordinator
-import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelProvider
+import com.zaneschepke.wireguardautotunnel.core.orchestration.AppBoostrapCoordinator
 import com.zaneschepke.wireguardautotunnel.data.AppDatabase
+import com.zaneschepke.wireguardautotunnel.data.geodata.DatAssetManager
+import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelMode
+import com.zaneschepke.wireguardautotunnel.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.util.FileUtils
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.nio.file.Files
+import java.io.RandomAccessFile
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -38,6 +52,19 @@ sealed interface RestoreResult {
     data object NewerVersion : RestoreResult
 
     data object Failed : RestoreResult
+
+    data object ProtectionActive : RestoreResult
+
+    data object CompletionUncertain : RestoreResult
+}
+
+internal enum class RestorePreparationPoint {
+    ReadArchive,
+    StageWrite,
+    StageSync,
+    BeforeHandoff,
+    AfterHandoff,
+    Cleanup,
 }
 
 class DatabaseBackup(
@@ -45,10 +72,16 @@ class DatabaseBackup(
     private val database: AppDatabase,
     private val tunnelCoordinator: TunnelCoordinator,
     private val autoTunnelCoordinator: AutoTunnelCoordinator,
-    private val tunnelProvider: TunnelProvider,
+    private val backend: Backend,
     private val fileUtils: FileUtils,
     private val ioDispatcher: CoroutineDispatcher,
+    private val datAssets: DatAssetManager,
+    private val settings: GeneralSettingRepository,
+    private val bootstrap: AppBoostrapCoordinator,
+    private val candidateDatabase: (String) -> RoomDatabase,
 ) {
+    private val restoreMutex = Mutex()
+
     fun newBackupFileName(): String {
         val stamp = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.US).format(Date())
         return "wgtunnel-backup-$stamp.zip"
@@ -101,24 +134,30 @@ class DatabaseBackup(
             }
         }
 
-    suspend fun restore(uri: Uri, password: String?): RestoreResult =
+    internal suspend fun restore(
+        uri: Uri,
+        password: String?,
+        restart: () -> Nothing,
+        fault: (RestorePreparationPoint) -> Unit = {},
+    ): RestoreResult =
         withContext(ioDispatcher) {
-            val bytes = readLimited(uri) ?: return@withContext RestoreResult.InvalidFile
-            val appSchema = database.openHelper.readableDatabase.version
-            when (val decoded = BackupArchive.read(bytes, displayName(uri), password, appSchema)) {
-                is DecodedBackup.Ok ->
-                    runCatching { stopVpnAndReplace(decoded.database) }
-                        .fold(
-                            onSuccess = { RestoreResult.Success },
-                            onFailure = {
-                                Timber.e(it, "Restore failed")
-                                RestoreResult.Failed
-                            },
-                        )
-                DecodedBackup.WrongPassword -> RestoreResult.WrongPassword
-                DecodedBackup.NewerVersion,
-                DecodedBackup.WrongPlatform -> RestoreResult.NewerVersion
-                DecodedBackup.Invalid -> RestoreResult.InvalidFile
+            restoreMutex.withLock {
+                try {
+                    fault(RestorePreparationPoint.ReadArchive)
+                    val bytes = readLimited(uri) ?: return@withLock RestoreResult.InvalidFile
+                    when (val decoded = BackupArchive.read(bytes, displayName(uri), password, AppDatabase.SCHEMA_VERSION)) {
+                        is DecodedBackup.Ok -> prepareRestore(decoded.database, restart, fault)
+                        DecodedBackup.WrongPassword -> RestoreResult.WrongPassword
+                        DecodedBackup.NewerVersion,
+                        DecodedBackup.WrongPlatform -> RestoreResult.NewerVersion
+                        DecodedBackup.Invalid -> RestoreResult.InvalidFile
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Timber.e(error, "Restore preparation or handoff failed")
+                    RestoreResult.Failed
+                }
             }
         }
 
@@ -145,27 +184,100 @@ class DatabaseBackup(
         return snapshot
     }
 
-    private suspend fun stopVpnAndReplace(databaseBytes: ByteArray) {
+    private suspend fun prepareRestore(
+        databaseBytes: ByteArray,
+        restart: () -> Nothing,
+        fault: (RestorePreparationPoint) -> Unit,
+    ): RestoreResult {
         val dbFile = context.getDatabasePath(context.getString(R.string.db_name))
-        val staged = File(dbFile.parentFile, "${dbFile.name}.restore")
-        staged.writeBytes(databaseBytes)
+        val directory = requireNotNull(dbFile.parentFile)
+        check(directory.usableSpace >= databaseBytes.size.toLong() * 3)
+        val staged = File.createTempFile("wgtunnel-restore-", ".sqlite3", directory)
+        var failure: Exception? = null
         try {
-            autoTunnelCoordinator.disable()
-            tunnelProvider.disableLockDown().getOrThrow()
-            tunnelCoordinator.stopActiveTunnels()
-            database.close()
-            if (!dbFile.delete() || !staged.renameTo(dbFile)) {
-                staged.copyTo(dbFile, overwrite = true)
-                staged.delete()
+            staged.outputStream().use { output ->
+                fault(RestorePreparationPoint.StageWrite)
+                output.write(databaseBytes)
+                fault(RestorePreparationPoint.StageSync)
+                output.fd.sync()
             }
-            listOf("-wal", "-shm", "-journal").forEach { suffix ->
-                File(dbFile.path + suffix).delete()
+            SQLiteDatabase.openDatabase(staged.path, null, SQLiteDatabase.OPEN_READWRITE).use { candidate ->
+                candidate.rawQuery("PRAGMA integrity_check", null).use {
+                    check(it.moveToFirst() && it.getString(0) == "ok" && !it.moveToNext())
+                }
+                candidate.rawQuery("PRAGMA foreign_key_check", null).use { check(!it.moveToFirst()) }
+                // Force Room to validate the actual schema even when the archive has a matching hash.
+                candidate.execSQL("DROP TABLE IF EXISTS room_master_table")
             }
-        } catch (error: Throwable) {
-            if (!dbFile.exists() && staged.exists()) staged.copyTo(dbFile, overwrite = true)
-            staged.delete()
+            val candidate = candidateDatabase(staged.name)
+            try {
+                candidate.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use {
+                    check(!it.moveToFirst())
+                }
+            } finally {
+                candidate.close()
+            }
+            cleanStagingSidecars(staged, requireEmpty = true)
+            RandomAccessFile(staged, "rw").use { it.fd.sync() }
+            bootstrap.isReady.first { it }
+            return tunnelCoordinator.exclusively {
+                datAssets.coordinateRestore {
+                    autoTunnelCoordinator.exclusivelyForRestore {
+                        if (settings.getGeneralSettings().tunnelMode == TunnelMode.LOCK_DOWN ||
+                            backend.status.value.killSwitch.enabled ||
+                            backend.status.value.activeTunnels.isNotEmpty() ||
+                            autoTunnelCoordinator.isEnabled() || autoTunnelCoordinator.isRunning() ||
+                            isSystemVpnProtected(context)
+                        ) {
+                            RestoreResult.ProtectionActive
+                        } else {
+                            fault(RestorePreparationPoint.BeforeHandoff)
+                            currentCoroutineContext().ensureActive()
+                            withContext(NonCancellable) {
+                                RestorePublication(dbFile).queue(
+                                    staged,
+                                    beforeSync = { fault(RestorePreparationPoint.AfterHandoff) },
+                                    restart = restart,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (error: Exception) {
+            failure = error
             throw error
+        } finally {
+            try {
+                cleanStaging(staged)
+                fault(RestorePreparationPoint.Cleanup)
+            } catch (cleanup: Exception) {
+                if (failure == null) throw cleanup
+                failure.addSuppressed(cleanup)
+            }
         }
+    }
+
+    private fun cleanStaging(staged: File) {
+        try {
+            cleanStagingSidecars(staged, requireEmpty = false)
+        } finally {
+            Files.deleteIfExists(staged.toPath())
+        }
+    }
+
+    private fun cleanStagingSidecars(staged: File, requireEmpty: Boolean) {
+        var failure: Exception? = null
+        for (suffix in listOf("-wal", "-shm", "-journal", ".lck")) {
+            val sidecar = File(staged.path + suffix)
+            try {
+                check(!requireEmpty || suffix !in listOf("-wal", "-journal") || sidecar.length() == 0L)
+                Files.deleteIfExists(sidecar.toPath())
+            } catch (error: Exception) {
+                if (failure == null) failure = error else failure.addSuppressed(error)
+            }
+        }
+        failure?.let { throw it }
     }
 
     private fun displayName(uri: Uri): String? {
@@ -185,13 +297,14 @@ class DatabaseBackup(
         }
     }
 
-    private fun readLimited(uri: Uri): ByteArray? {
+    private suspend fun readLimited(uri: Uri): ByteArray? {
         val input = context.contentResolver.openInputStream(uri) ?: return null
         return input.use { stream ->
             val out = ByteArrayOutputStream()
             val chunk = ByteArray(DEFAULT_BUFFER_SIZE)
             var total = 0
             while (true) {
+                currentCoroutineContext().ensureActive()
                 val read = stream.read(chunk)
                 if (read < 0) break
                 total += read

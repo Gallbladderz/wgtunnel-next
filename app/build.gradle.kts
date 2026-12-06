@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.FilterConfiguration
 
 plugins {
@@ -17,8 +18,8 @@ licensee {
     allowedLicenses().forEach { allow(it) }
     allowedLicenseUrls().forEach { allowUrl(it) }
     allowDependency("com.github.T8RIN.QuickieExtended", "quickie-foss", "1.19.0") {
-        because("FOSS library, but JitPack doesn't publish license metadata")
-        allow("Apache-2.0")
+        because("The 1.19.0 source LICENSE is MIT and JitPack omits the license metadata")
+        allow("MIT")
     }
 
     allowDependency("com.github.topjohnwu.libsu", "core", "6.0.0") {
@@ -57,6 +58,10 @@ configure<ApplicationExtension> {
     }
 
     defaultConfig {
+        buildConfigField("String", "GEO_ROUTING_POC_RULES", "\"\"")
+        buildConfigField("boolean", "GEO_ROUTING_ENABLED", "false")
+        manifestPlaceholders["remoteActionPrefix"] = Constants.APP_ID
+        buildConfigField("String", "REMOTE_ACTION_PREFIX", "\"${Constants.APP_ID}\"")
         applicationId = Constants.APP_ID
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
@@ -65,7 +70,10 @@ configure<ApplicationExtension> {
 
         experimentalProperties["android.experimental.disableGitVersion"] = true
 
-        sourceSets { getByName("debug").assets.directories += "$projectDir/schemas" }
+        sourceSets {
+            getByName("main").assets.directories += rootProject.file("LICENSES").path
+            getByName("debug").assets.directories += "$projectDir/schemas"
+        }
 
         val languagesProvider = project.languageListProvider()
         val languagesArray = buildLanguagesArray(languagesProvider.get())
@@ -75,16 +83,23 @@ configure<ApplicationExtension> {
         vectorDrawables { useSupportLibrary = true }
     }
 
+    val releaseStorePath = System.getenv("KEY_STORE_PATH")
+    val releaseStorePassword =
+        LocalProperties.get("SIGNING_STORE_PASSWORD") ?: System.getenv("SIGNING_STORE_PASSWORD")
+    val releaseKeyAlias = LocalProperties.get("SIGNING_KEY_ALIAS") ?: System.getenv("SIGNING_KEY_ALIAS")
+    val releaseKeyPassword =
+        LocalProperties.get("SIGNING_KEY_PASSWORD") ?: System.getenv("SIGNING_KEY_PASSWORD")
+    val releaseSigning = listOf(releaseStorePath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword)
+    require(releaseSigning.all { it.isNullOrBlank() } || releaseSigning.none { it.isNullOrBlank() }) {
+        "Provide the keystore path, alias and both passwords together for a signed release."
+    }
+
     signingConfigs {
-        create(Constants.RELEASE) {
-            storeFile = file(System.getenv("KEY_STORE_PATH") ?: "keystore/android_keystore.jks")
-            storePassword =
-                LocalProperties.get("SIGNING_STORE_PASSWORD")
-                    ?: System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias =
-                LocalProperties.get("SIGNING_KEY_ALIAS") ?: System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword =
-                LocalProperties.get("SIGNING_KEY_PASSWORD") ?: System.getenv("SIGNING_KEY_PASSWORD")
+        if (releaseSigning.none { it.isNullOrBlank() }) create(Constants.RELEASE) {
+            storeFile = file(requireNotNull(releaseStorePath))
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
         }
     }
 
@@ -101,42 +116,47 @@ configure<ApplicationExtension> {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName(Constants.RELEASE)
-            manifestPlaceholders["providerAuthority"] = "${Constants.APP_NAME}.provider"
-            buildConfigField(
-                "String",
-                "FILE_PROVIDER_AUTHORITY",
-                "\"${Constants.APP_NAME}.provider\"",
-            )
+            signingConfig = signingConfigs.findByName(Constants.RELEASE)
         }
 
         debug {
+            buildConfigField("boolean", "GEO_ROUTING_ENABLED", "true")
+            val routingRules = providers.gradleProperty("geoRoutingPocRules").orElse("").get()
+            require(routingRules.length <= 2048 && routingRules.matches(Regex("[A-Za-z0-9=:.,/ ]*"))) {
+                "Invalid geoRoutingPocRules"
+            }
+            buildConfigField("String", "GEO_ROUTING_POC_RULES", "\"$routingRules\"")
             applicationIdSuffix = ".debug"
-            resValue("string", "app_name", "WG Tunnel Debug")
+            resValue("string", "app_name", "WG Tunnel Next Debug")
             isDebuggable = true
-            manifestPlaceholders["providerAuthority"] = "${Constants.APP_NAME}.provider.debug"
-            buildConfigField(
-                "String",
-                "FILE_PROVIDER_AUTHORITY",
-                "\"${Constants.APP_NAME}.provider.debug\"",
-            )
+        }
+
+        create("geoCandidate") {
+            initWith(getByName(Constants.RELEASE))
+            matchingFallbacks += Constants.RELEASE
+            applicationIdSuffix = ".georc"
+            signingConfig = signingConfigs.getByName("debug")
+            resValue("string", "app_name", "WG Tunnel Next Geo Candidate")
+            buildConfigField("boolean", "GEO_ROUTING_ENABLED", "true")
         }
 
         create(Constants.NIGHTLY) {
             initWith(buildTypes.getByName(Constants.RELEASE))
             applicationIdSuffix = ".nightly"
-            resValue("string", "app_name", "WG Tunnel Nightly")
-            manifestPlaceholders["providerAuthority"] = "${Constants.APP_NAME}.provider.nightly"
-            buildConfigField(
-                "String",
-                "FILE_PROVIDER_AUTHORITY",
-                "\"${Constants.APP_NAME}.provider.nightly\"",
-            )
+            resValue("string", "app_name", "WG Tunnel Next Nightly")
         }
     }
 
     flavorDimensions.add("type")
     productFlavors {
+        create("next") {
+            dimension = "type"
+            applicationId = "com.gallbladderz.wgtunnelnext"
+            versionName = "1.0.0-beta.1"
+            versionCode = 51001
+            buildConfigField("boolean", "GEO_ROUTING_ENABLED", "true")
+            buildConfigField("String", "FLAVOR", "\"next\"")
+        }
         create("fdroid") {
             dimension = "type"
             buildConfigField("String", "FLAVOR", "\"fdroid\"")
@@ -162,6 +182,21 @@ configure<ApplicationExtension> {
 }
 
 androidComponents {
+    // The test-signed candidate uses the flavor without the upstream APK updater.
+    beforeVariants(selector().withBuildType("geoCandidate")) { variant ->
+        variant.enable = variant.productFlavors.any { it.second == "fdroid" }
+    }
+    beforeVariants(selector().withBuildType(Constants.NIGHTLY).withFlavor("type" to "next")) {
+        it.enable = false
+    }
+    onVariants(selector().withFlavor("type" to "next")) { variant ->
+        val buildConfigFields = checkNotNull(variant.buildConfigFields)
+        variant.manifestPlaceholders.put("remoteActionPrefix", variant.applicationId)
+        buildConfigFields.put(
+            "REMOTE_ACTION_PREFIX",
+            variant.applicationId.map { BuildConfigField("String", "\"$it\"", null) },
+        )
+    }
     onVariants { variant ->
         val isNightly = project.isNightlyBuild()
 
@@ -192,7 +227,9 @@ androidComponents {
                     ?.identifier
             val flavorName = variant.productFlavors.joinToString("-") { it.second }
             val versionName = output.versionName.get()
-            val baseFileName = "${Constants.APP_NAME}-${flavorName}-v${versionName}"
+            val artifactName =
+                if (flavorName == "next") "wgtunnel-next" else "${Constants.APP_NAME}-$flavorName"
+            val baseFileName = "$artifactName-v$versionName"
 
             val outputFileName =
                 if (!abi.isNullOrEmpty()) {
@@ -252,7 +289,6 @@ dependencies {
 
     // UI utilities
     implementation(libs.bundles.ui.utilities)
-    implementation(libs.lottie.compose)
     implementation(libs.sonner)
     implementation(libs.aboutlibraries.compose)
 
@@ -274,6 +310,7 @@ dependencies {
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test)
     androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.androidx.work.testing)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.manifest)
 

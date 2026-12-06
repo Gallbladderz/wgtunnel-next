@@ -6,7 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.NotificationCompat
 import com.wgtunnel.backend.AndroidApplicationProvider
+import com.wgtunnel.backend.FakeIPWarning
 import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.backend.state.ActiveTunnel
 import com.wgtunnel.backend.state.BackendStatus
@@ -49,6 +51,32 @@ class AppProvider(
 
     override fun refreshStatusUi() {
         TunnelTileRefresher.refresh(context)
+    }
+
+    override fun onFakeIPWarning(ipv4: FakeIPWarning?, ipv6: FakeIPWarning?) {
+        if (ipv4 == null && ipv6 == null) {
+            notificationService.remove(NotificationService.FAKEIP_WARNING_NOTIFICATION_ID)
+            return
+        }
+        fun message(family: String, warning: FakeIPWarning) = context.getString(
+            when (warning) {
+                FakeIPWarning.LowSpace -> R.string.geo_fakeip_low_space
+                FakeIPWarning.Exhausted -> R.string.geo_fakeip_exhausted
+                FakeIPWarning.CatalogFull -> R.string.geo_fakeip_catalog_full
+            },
+            family,
+        )
+        val details = listOfNotNull(
+            ipv4?.let { message("IPv4", it) },
+            ipv6?.let { message("IPv6", it) },
+        ).joinToString("\n")
+        val notification = notificationService.createNotification(
+            channel = AndroidNotificationService.NotificationChannels.Events,
+            title = context.getString(R.string.geo_fakeip_warning_title),
+            description = details,
+            style = NotificationCompat.BigTextStyle().bigText(details),
+        )
+        notificationService.show(NotificationService.FAKEIP_WARNING_NOTIFICATION_ID, notification)
     }
 
     override fun createVpnConfigurePendingIntent(context: Context): PendingIntent {

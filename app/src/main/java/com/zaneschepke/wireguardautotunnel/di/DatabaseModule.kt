@@ -46,19 +46,9 @@ val databaseModule = module {
     single<RoomDatabase.Callback> { DatabaseCallback(lazy { get() }) }
 
     single {
-        Room.databaseBuilder(
-                androidContext(),
-                AppDatabase::class.java,
-                get<Context>().getString(R.string.db_name),
-            )
-            .addMigrations(
-                MIGRATION_23_24(get<DataStoreManager>().dataStore),
-                MIGRATION_25_26,
-                MIGRATION_28_29,
-            )
-            .fallbackToDestructiveMigration(true)
-            .addCallback(get())
-            .build()
+        val context = androidContext()
+        appDatabaseBuilder(context, context.getString(R.string.db_name), get())
+            .addCallback(get()).build()
     }
 
     single { get<AppDatabase>().generalSettingsDao() }
@@ -84,15 +74,24 @@ val databaseModule = module {
     singleOf(::RoomTunnelRepository) bind TunnelRepository::class
     singleOf(::RoomTunnelGroupRepository) bind TunnelGroupRepository::class
     single {
+        val context = androidContext()
+        val dataStore = get<DataStoreManager>()
         DatabaseBackup(
-            androidContext(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(named(Dispatcher.IO)),
-        )
+            context = context,
+            database = get(),
+            tunnelCoordinator = get(),
+            autoTunnelCoordinator = get(),
+            backend = get(),
+            fileUtils = get(),
+            ioDispatcher = get(named(Dispatcher.IO)),
+            datAssets = get(),
+            settings = get(),
+            bootstrap = get(),
+        ) { name ->
+            appDatabaseBuilder(context, name, dataStore)
+                .setJournalMode(RoomDatabase.JournalMode.TRUNCATE)
+                .build()
+        }
     }
     viewModelScope {
         scoped<InstalledPackageRepository> {
@@ -100,3 +99,7 @@ val databaseModule = module {
         } onClose { (it as? AutoCloseable)?.close() }
     }
 }
+
+private fun appDatabaseBuilder(context: Context, name: String, dataStore: DataStoreManager) =
+    Room.databaseBuilder(context, AppDatabase::class.java, name)
+        .addMigrations(MIGRATION_23_24(dataStore.dataStore), MIGRATION_25_26, MIGRATION_28_29)

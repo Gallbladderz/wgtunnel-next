@@ -1,7 +1,9 @@
 package com.zaneschepke.wireguardautotunnel.ui.navigation
 
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.zaneschepke.wireguardautotunnel.ui.state.NavbarState
 
 class NavController(
     private val backStack: NavBackStack<NavKey>,
@@ -9,6 +11,8 @@ class NavController(
     private val onChange: (previous: NavKey?) -> Unit = {},
     private val onExitApp: () -> Unit = {},
 ) {
+    internal val toolbarOverrides = mutableStateMapOf<NavKey, NavbarState>()
+
     fun push(route: NavKey) {
         onChange(currentRoute)
         backStack.add(route)

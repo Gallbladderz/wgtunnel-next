@@ -14,21 +14,15 @@ import androidx.core.app.NotificationCompat.Action
 import androidx.core.app.NotificationCompat.Builder
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.NotificationManagerCompat.IMPORTANCE_HIGH
+import androidx.core.net.toUri
 import com.zaneschepke.wireguardautotunnel.MainActivity
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.core.broadcast.NotificationActionReceiver
 import com.zaneschepke.wireguardautotunnel.core.lock.AppLockManager
 import com.zaneschepke.wireguardautotunnel.core.lock.PinGateActivity
 import com.zaneschepke.wireguardautotunnel.domain.enums.NotificationAction
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_AUTO_UPDATE
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_ID
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_OPEN_SUPPORT
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_SHOW_UPDATE
 import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_AVAILABLE_NOTIFICATION_ID
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_FAILED_NOTIFICATION_ID
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_READY_NOTIFICATION_ID
-import com.zaneschepke.wireguardautotunnel.util.extensions.apkInstallIntent
-import java.io.File
 
 class AndroidNotificationService(
     override val context: Context,
@@ -151,16 +145,12 @@ class AndroidNotificationService(
         }
     }
 
-    override fun showUpdateAvailable(version: String) {
+    override fun showUpdateAvailable(version: String, releaseUrl: String) {
         val openIntent =
             PendingIntent.getActivity(
                 context,
                 UPDATE_AVAILABLE_NOTIFICATION_ID,
-                Intent(context, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    putExtra(EXTRA_OPEN_SUPPORT, true)
-                    putExtra(EXTRA_AUTO_UPDATE, true)
-                },
+                Intent(Intent.ACTION_VIEW, releaseUrl.toUri()),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         val updateAction =
@@ -181,50 +171,6 @@ class AndroidNotificationService(
                 .addAction(updateAction)
                 .build()
         show(UPDATE_AVAILABLE_NOTIFICATION_ID, notification)
-    }
-
-    override fun showUpdateReadyToInstall(apk: File) {
-        val installIntent =
-            PendingIntent.getActivity(
-                context,
-                UPDATE_READY_NOTIFICATION_ID,
-                context.apkInstallIntent(apk),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-        val notification =
-            NotificationChannels.App.asBuilder()
-                .setContentTitle(context.getString(R.string.update_ready_to_install))
-                .setContentText(context.getString(R.string.update_ready_message))
-                .setContentIntent(installIntent)
-                .setSmallIcon(R.drawable.qs_logo)
-                .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
-                .build()
-        remove(UPDATE_AVAILABLE_NOTIFICATION_ID)
-        show(UPDATE_READY_NOTIFICATION_ID, notification)
-    }
-
-    override fun showUpdateDownloadFailed() {
-        // Opens Support at the update row, the user decides whether to try again
-        val openIntent =
-            PendingIntent.getActivity(
-                context,
-                UPDATE_FAILED_NOTIFICATION_ID,
-                Intent(context, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    putExtra(EXTRA_SHOW_UPDATE, true)
-                },
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
-        val notification =
-            NotificationChannels.App.asBuilder()
-                .setContentTitle(context.getString(R.string.update_download_failed))
-                .setContentIntent(openIntent)
-                .setSmallIcon(R.drawable.qs_logo)
-                .setAutoCancel(true)
-                .setOnlyAlertOnce(true)
-                .build()
-        show(UPDATE_FAILED_NOTIFICATION_ID, notification)
     }
 
     private fun NotificationChannels.asBuilder(): Builder {

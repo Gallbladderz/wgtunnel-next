@@ -26,7 +26,7 @@ class UpdateCheckWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        if (BuildConfig.FLAVOR != Constants.STANDALONE_FLAVOR || BuildConfig.DEBUG) {
+        if (BuildConfig.FLAVOR != Constants.NEXT_FLAVOR || BuildConfig.DEBUG) {
             return Result.success()
         }
 
@@ -38,7 +38,7 @@ class UpdateCheckWorker(
                 onSuccess = { update ->
                     if (update != null) {
                         Timber.i("UpdateCheckWorker: update available ${update.version}")
-                        notificationService.showUpdateAvailable(update.version)
+                        notificationService.showUpdateAvailable(update.version, update.releaseUrl)
                     } else {
                         Timber.i("UpdateCheckWorker: already up to date")
                     }
@@ -52,14 +52,14 @@ class UpdateCheckWorker(
     }
 
     companion object {
-        private const val TAG = "standalone_update_check"
+        private const val TAG = "next_update_check"
 
         // Nightly workflow runs at 03:04 UTC so we'll check 1 hour later
         private const val TARGET_HOUR_UTC = 4
         private const val TARGET_MINUTE_UTC = 4
 
         fun start(context: Context) {
-            if (BuildConfig.FLAVOR != Constants.STANDALONE_FLAVOR || BuildConfig.DEBUG) return
+            if (BuildConfig.FLAVOR != Constants.NEXT_FLAVOR || BuildConfig.DEBUG) return
 
             val request =
                 PeriodicWorkRequestBuilder<UpdateCheckWorker>(

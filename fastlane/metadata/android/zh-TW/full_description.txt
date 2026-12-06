@@ -1,5 +1,5 @@
-WG Tunnel 是一個兼顧簡單和可靠的 WireGuard VPN 用戶端，使其成為休閒和高級使用者的理想選擇。
-無論您只是想自動化連上 VPN 的過程，還是有進階隱私需求的高級使用者，WG Tunnel 都能滿足您的需求。
+WG Tunnel Next 是一個兼顧簡單和可靠的 WireGuard VPN 用戶端，使其成為休閒和高級使用者的理想選擇。
+無論您只是想自動化連上 VPN 的過程，還是有進階隱私需求的高級使用者，WG Tunnel Next 都能滿足您的需求。
 
 Features:
 

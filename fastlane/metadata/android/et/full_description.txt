@@ -1,5 +1,5 @@
-WG Tunnel on WireGuardi VPN-i klient, kus on sobivalt ühendatud lihtsus ja töökindlus, mistõttu sobib ühtemoodi nii tavakasutajale kui ka edasijõudnule.
-Kas soovid lihtsalt hallata viisi, kuidas VPN-ühendused automaatselt luuakse või oled hoopis oskuskasutaja, kellel on väga erilised soovid VPN-i privaatsuses osas - WG Tunnel saab mõlemaga ühtmoodi edukalt hakkama.
+WG Tunnel Next on WireGuardi VPN-i klient, kus on sobivalt ühendatud lihtsus ja töökindlus, mistõttu sobib ühtemoodi nii tavakasutajale kui ka edasijõudnule.
+Kas soovid lihtsalt hallata viisi, kuidas VPN-ühendused automaatselt luuakse või oled hoopis oskuskasutaja, kellel on väga erilised soovid VPN-i privaatsuses osas - WG Tunnel Next saab mõlemaga ühtmoodi edukalt hakkama.
 
 - **Automaatne tunneldus:** VPN-i automaatne ühendamine konkreetse WiFi SSID, juhtmega võrgu või mobiilse andmeside kaudu.
 - **Jagatud tunneldus:** Paindlik tugi vaid mõne konkreetse rakenduse või liikluse juhtimisele tunneli kaudu.

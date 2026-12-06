@@ -4,11 +4,11 @@ import androidx.annotation.Keep
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.QuestionMark
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.QuestionMark
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Settings
 import androidx.navigation3.runtime.NavKey
 import com.zaneschepke.wireguardautotunnel.R
@@ -50,6 +50,15 @@ sealed class Route : NavKey {
         override val requiresProtection: Boolean
             get() = true
     }
+
+    @Keep @Serializable data object GeoRouting : Route()
+    @Keep @Serializable data object GeoProfiles : Route()
+    @Keep @Serializable data class GeoEditor(val profileId: String?) : Route()
+    @Keep @Serializable data object GeoDatabases : Route()
+    @Keep @Serializable data class GeoDatabase(val assetId: String) : Route()
+    @Keep @Serializable data class GeoCategories(val assetId: String, val versionId: String) : Route()
+    @Keep @Serializable data object GeoDiagnostics : Route()
+    @Keep @Serializable data class GeoTunnel(val tunnelId: Int) : Route()
 
     @Keep @Serializable data class TunnelSettings(val id: Int) : Route()
 
@@ -156,10 +165,6 @@ sealed class Route : NavKey {
 
     @Keep @Serializable data object LocationDisclosure : Route()
 
-    @Keep @Serializable data object Donate : Route()
-
-    @Keep @Serializable data object Addresses : Route()
-
     @Keep
     @Serializable
     data class PreferredTunnel(val tunnelNetwork: TunnelNetwork) : Route(), SecureRoute {
@@ -192,20 +197,21 @@ enum class Tab(
 ) {
     TUNNELS(Route.Tunnels, R.string.tunnels, Icons.Outlined.Home, Icons.Filled.Home, 0),
     AUTOTUNNEL(Route.AutoTunnel, R.string.auto_tunnel, Icons.Outlined.Bolt, Icons.Filled.Bolt, 1),
-    SETTINGS(Route.Settings, R.string.settings, Icons.Outlined.Settings, Icons.Filled.Settings, 2),
-    SUPPORT(
-        Route.Support,
-        R.string.support,
-        Icons.Outlined.QuestionMark,
-        Icons.Filled.QuestionMark,
-        3,
-    );
+    GEO_ROUTING(
+        Route.GeoRouting,
+        R.string.geo_routing,
+        Icons.Outlined.Public,
+        Icons.Filled.Public,
+        2,
+    ),
+    SETTINGS(Route.Settings, R.string.settings, Icons.Outlined.Settings, Icons.Filled.Settings, 3);
 
     companion object {
         fun fromRoute(route: Route): Tab =
             when (route) {
                 is Route.Tunnels,
                 is Route.TunnelSettings,
+                is Route.GeoTunnel,
                 is Route.ConfigEdit,
                 is Route.Lock,
                 is Route.Config,
@@ -217,6 +223,13 @@ enum class Tab(
                 Route.WifiPreferences,
                 is Route.PreferredTunnel,
                 Route.LocationDisclosure -> AUTOTUNNEL
+                Route.GeoRouting,
+                Route.GeoProfiles,
+                is Route.GeoEditor,
+                Route.GeoDatabases,
+                is Route.GeoDatabase,
+                is Route.GeoCategories,
+                Route.GeoDiagnostics -> GEO_ROUTING
                 is Route.Settings,
                 Route.AndroidIntegrations,
                 Route.Dns,
@@ -235,11 +248,9 @@ enum class Tab(
                 Route.Monitoring,
                 Route.TunnelRecovery,
                 Route.MonitoringAndRecovery,
-                Route.Logs -> SETTINGS
+                Route.Logs,
                 is Route.Support,
-                Route.License,
-                Route.Donate,
-                Route.Addresses -> SUPPORT
+                Route.License -> SETTINGS
             }
     }
 }

@@ -5,6 +5,7 @@ import com.wgtunnel.backend.model.BackendMode
 import com.wgtunnel.parser.AmneziaConfigNormalizer
 import com.wgtunnel.parser.Config
 import com.wgtunnel.parser.ConfigReconciler
+import com.zaneschepke.wireguardautotunnel.BuildConfig
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.core.event.TunnelErrorEvent
 import com.zaneschepke.wireguardautotunnel.core.tunnel.StrictSplitDefaults
@@ -28,8 +29,14 @@ import com.zaneschepke.wireguardautotunnel.domain.repository.ProxySettingsReposi
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.domain.sideeffect.GlobalSideEffect
 import com.zaneschepke.wireguardautotunnel.service.ServiceManager
+import com.zaneschepke.wireguardautotunnel.data.repository.RoutingSelection
+import com.zaneschepke.wireguardautotunnel.data.repository.RoutingLabNetwork
+import com.zaneschepke.wireguardautotunnel.data.repository.RoutingProfileError
+import com.zaneschepke.wireguardautotunnel.data.repository.RoutingProfileException
+import com.zaneschepke.wireguardautotunnel.data.geodata.DatException
 import com.zaneschepke.wireguardautotunnel.util.StringValue
 import com.zaneschepke.wireguardautotunnel.util.extensions.toTunnelDnsConfigOrNull
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -231,11 +238,7 @@ class TunnelCoordinator(
     // enforce single tunnel, for now. We do not clear the last active here as start success
     // replaces it
     private suspend fun startExclusive(config: TunnelConfig, source: TunnelActionSource) {
-        if (backendStatus.value.activeTunnels.isNotEmpty()) {
-            stopActiveTunnelsInternal(source, persistLastActive = false)
-        }
-
-        startTunnelInternal(config, source)
+        startTunnelInternal(config, source, replaceActive = true)
     }
 
     suspend fun stopTunnel(id: Int, source: TunnelActionSource = TunnelActionSource.USER) =
@@ -252,6 +255,7 @@ class TunnelCoordinator(
             startExclusive(config, source)
 
         suspend fun stop(id: Int, source: TunnelActionSource) = stopTunnelInternal(id, source)
+
     }
 
     private val exclusive = Exclusive()
@@ -270,11 +274,16 @@ class TunnelCoordinator(
                 markUserOverride()
             }
             stopActiveTunnelsInternal(source, persistLastActive = true)
+            Unit
         }
 
     private suspend fun startTunnelInternal(
         tunnelConfig: TunnelConfig,
         source: TunnelActionSource,
+        replaceActive: Boolean = false,
+        requireSaved: Boolean = false,
+        initializeLedger: Boolean = false,
+        labNetwork: RoutingLabNetwork? = null,
     ) {
 
         val snapshot = getSnapshot()
@@ -313,57 +322,116 @@ class TunnelCoordinator(
         val tunnelDnsConfig = dnsSettings.toTunnelDnsConfigOrNull(runConfig)
         val outerConfig = resolveOuterConfig(tunnelConfig, globalConfig, policy)
 
-        val backendMode =
-            when (settings.tunnelMode) {
+        if (settings.tunnelMode == TunnelMode.VPN && !serviceManager.hasVpnPermission()) {
+            _errors.emit(TunnelErrorEvent.VpnPermissionDenied(tunnelConfig.id))
+            if (requireSaved) throw SecurityException("VPN permission required")
+            return
+        }
+
+        val routing = try {
+            serviceManager.prepareRouting(
+                tunnelConfig.id, settings.tunnelMode == TunnelMode.VPN, requireSaved, initializeLedger, labNetwork,
+            )
+        } catch (failure: RoutingProfileException) {
+            if (requireSaved) throw failure
+            _errors.emit(TunnelErrorEvent.GeoRoutingFailure(failure))
+            return
+        } catch (failure: DatException) {
+            if (requireSaved) throw failure
+            _errors.emit(TunnelErrorEvent.GeoRoutingFailure(failure))
+            return
+        }
+        val lease = (routing as? RoutingSelection.Saved)?.lease
+        var appliedInPlace = false
+        try {
+            val backendMode = when (settings.tunnelMode) {
                 TunnelMode.VPN -> {
-
-                    if (!serviceManager.hasVpnPermission()) {
-                        _errors.emit(TunnelErrorEvent.VpnPermissionDenied(tunnelConfig.id))
-                        return
+                    val poc = BuildConfig.GEO_ROUTING_POC_RULES.takeIf {
+                        routing == RoutingSelection.Unconfigured && it.isNotBlank()
                     }
-
-                    BackendMode.Vpn(runConfig)
+                    val config = when (routing) {
+                        is RoutingSelection.Saved -> routing.json
+                        RoutingSelection.Disabled -> null
+                        RoutingSelection.Unconfigured ->
+                            if (BuildConfig.DEBUG && poc == null) serviceManager.readGeoRoutingProfile() else null
+                    }
+                    BackendMode.Vpn(runConfig, routingPocRules = poc, geoRoutingConfig = config, geoRoutingLease = lease)
                 }
+                TunnelMode.PROXY -> BackendMode.Proxy.Standard(
+                    config = runConfig,
+                    proxyConfig = proxySettings.toProxyConfig(),
+                )
+                TunnelMode.LOCK_DOWN -> BackendMode.Proxy.KillSwitchPrimary(
+                    runConfig,
+                    lockdownSettings.toKillSwitchConfig(),
+                )
+            }
 
-                TunnelMode.PROXY -> {
-                    BackendMode.Proxy.Standard(
-                        config = runConfig,
-                        proxyConfig = proxySettings.toProxyConfig(),
-                    )
-                }
+            val backendTunnel = tunnelConfig.toBackendTunnel(
+                monitoringSettings,
+                settings.tunnelScriptingEnabled,
+                settings,
+            )
+            if (requireSaved && backendMode is BackendMode.Vpn && backendMode.geoRoutingConfig != null) {
+                appliedInPlace = runCatching {
+                    check(outerConfig == null) { "Geo Routing cannot apply a multihop configuration" }
+                    tunnelProvider.applyGeoRoutingProfile(backendTunnel, backendMode, tunnelDnsConfig).getOrThrow()
+                }.onFailure { failure ->
+                    if (failure !is CancellationException) {
+                        _errors.emit(TunnelErrorEvent.from(failure, tunnelConfig.id))
+                    }
+                }.getOrThrow()
+                if (appliedInPlace) return
+            }
 
-                TunnelMode.LOCK_DOWN -> {
-                    BackendMode.Proxy.KillSwitchPrimary(
-                        runConfig,
-                        lockdownSettings.toKillSwitchConfig(),
-                    )
+            if (replaceActive && backendStatus.value.activeTunnels.isNotEmpty()) {
+                val stopped = stopActiveTunnelsInternal(source, persistLastActive = false)
+                stopped.exceptionOrNull()?.let { error ->
+                    _errors.emit(TunnelErrorEvent.from(error, tunnelConfig.id))
+                    if (requireSaved) throw error
+                    return
                 }
             }
 
-        tunnelProvider
-            .startTunnel(
-                tunnel =
-                    tunnelConfig.toBackendTunnel(
-                        monitoringSettings,
-                        settings.tunnelScriptingEnabled,
-                        settings,
-                    ),
+            tunnelProvider.startTunnel(
+                tunnel = backendTunnel,
                 mode = backendMode,
                 tunnelDnsConfig = tunnelDnsConfig,
                 outerConfig = outerConfig,
-            )
-            .onSuccess {
-                _actions.emit(
-                    TunnelActionEvent.Started(tunnelId = tunnelConfig.id, source = source),
-                )
-                replaceLastActiveTunnelIds(
-                    tunnelProvider.backendStatus.value.activeTunnels.keys + tunnelConfig.id,
-                )
-            }
-            .onFailure {
+            ).onSuccess {
+                _actions.emit(TunnelActionEvent.Started(tunnelId = tunnelConfig.id, source = source))
+                replaceLastActiveTunnelIds(tunnelProvider.backendStatus.value.activeTunnels.keys + tunnelConfig.id)
+            }.onFailure {
                 Timber.e(it)
                 _errors.emit(TunnelErrorEvent.from(it, tunnelConfig.id))
+                if (requireSaved) throw it
             }
+        } finally {
+            val active = backendStatus.value.activeTunnels[tunnelConfig.id]?.mode as? BackendMode.Vpn
+            if (!appliedInPlace && active?.geoRoutingLease !== lease) lease?.close()
+        }
+    }
+
+    /** Explicitly apply the latest saved policy, or request first-time ledger provisioning. */
+    suspend fun applySavedRouting(tunnelId: Int, initializeLedger: Boolean = false) =
+        applySavedRouting(tunnelId, initializeLedger, labNetwork = null)
+
+    internal suspend fun applySavedRouting(
+        tunnelId: Int,
+        initializeLedger: Boolean,
+        labNetwork: RoutingLabNetwork?,
+    ) = tunnelMutex.withLock {
+        bootstrapCoordinator.isReady.first { it }
+        val tunnel = tunnelRepository.getById(tunnelId)
+            ?: throw RoutingProfileException(RoutingProfileError.NotFound)
+        if (initializeLedger && labNetwork == null &&
+            serviceManager.geoLedgerState() == com.zaneschepke.wireguardautotunnel.service.GeoLedgerState.Unavailable
+        ) throw RoutingProfileException(RoutingProfileError.LedgerUnavailable)
+        markUserOverride()
+        startTunnelInternal(
+            tunnel, TunnelActionSource.USER, replaceActive = true, requireSaved = true,
+            initializeLedger = initializeLedger, labNetwork = labNetwork,
+        )
     }
 
     private suspend fun resolveOuterConfig(
@@ -497,17 +565,18 @@ class TunnelCoordinator(
     private suspend fun stopActiveTunnelsInternal(
         source: TunnelActionSource = TunnelActionSource.USER,
         persistLastActive: Boolean,
-    ) {
+    ): Result<Unit> {
         val active = tunnelProvider.backendStatus.value.activeTunnels
 
         active.keys.forEach { id ->
             _actions.emit(TunnelActionEvent.Stopped(tunnelId = id, source = source))
         }
 
-        tunnelProvider.stopActiveTunnels()
-        if (persistLastActive) {
+        val stopped = tunnelProvider.stopActiveTunnels()
+        if (persistLastActive && stopped.isSuccess) {
             replaceLastActiveTunnelIds(emptySet())
         }
+        return stopped
     }
 
     private suspend fun replaceLastActiveTunnelIds(ids: Set<Int>) {

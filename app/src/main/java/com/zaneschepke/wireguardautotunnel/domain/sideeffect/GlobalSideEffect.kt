@@ -35,8 +35,6 @@ sealed class GlobalSideEffect {
 
     data class RequestNotificationPermission(val pendingAction: NotificationPendingAction) :
         GlobalSideEffect()
-
-    data class InstallApk(val apk: File) : GlobalSideEffect()
 }
 
 sealed class NotificationPendingAction {

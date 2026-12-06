@@ -48,22 +48,6 @@ class DataStoreAppStateRepository(
         )
     }
 
-    override suspend fun setShouldShowDonationSnackbar(show: Boolean) {
-        dataStoreManager.saveToDataStore(DataStoreManager.shouldShowDonationSnackbar, show)
-    }
-
-    override suspend fun shouldShowDonationSnackbar(): Boolean {
-        return dataStoreManager.getFromStore(DataStoreManager.shouldShowDonationSnackbar) ?: false
-    }
-
-    override suspend fun isDesktopPromptShown(): Boolean {
-        return dataStoreManager.getFromStore(DataStoreManager.desktopPromptShown) ?: false
-    }
-
-    override suspend fun setDesktopPromptShown(shown: Boolean) {
-        dataStoreManager.saveToDataStore(DataStoreManager.desktopPromptShown, shown)
-    }
-
     override suspend fun isStrictSplitDecided(): Boolean {
         return dataStoreManager.getFromStore(DataStoreManager.strictSplitDecided) ?: false
     }
@@ -132,10 +116,7 @@ class DataStoreAppStateRepository(
                                 pref[DataStoreManager.batteryDisableShown] ?: false,
                             isNotificationPermissionRequested =
                                 pref[DataStoreManager.notificationPermissionRequested] ?: false,
-                            shouldShowDonationSnackbar =
-                                pref[DataStoreManager.shouldShowDonationSnackbar] ?: false,
-                            isDesktopPromptShown =
-                                pref[DataStoreManager.desktopPromptShown] ?: false,
+
                         )
                     } catch (e: IllegalArgumentException) {
                         Timber.e(e)

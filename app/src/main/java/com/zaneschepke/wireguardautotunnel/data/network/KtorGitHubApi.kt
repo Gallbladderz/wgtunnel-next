@@ -3,40 +3,41 @@ package com.zaneschepke.wireguardautotunnel.data.network
 import com.zaneschepke.wireguardautotunnel.data.entity.GitHubRelease
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.timeout
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CancellationException
+
+class GitHubRateLimitException : Exception("GitHub release API rate limit reached")
 
 class KtorGitHubApi(private val client: HttpClient) : GitHubApi {
-    override suspend fun getLatestRelease(owner: String, repo: String): Result<GitHubRelease> {
+    override suspend fun getReleases(owner: String, repo: String): Result<List<GitHubRelease>> {
         return try {
-            val response: GitHubRelease =
-                client.get("https://api.github.com/repos/$owner/$repo/releases/latest").body()
-            Result.success(response)
-        } catch (e: ClientRequestException) {
-            when (e.response.status) {
-                HttpStatusCode.Forbidden -> Result.failure(Exception("Rate limit exceeded"))
-                HttpStatusCode.NotFound ->
-                    Result.failure(Exception("Repository or release not found"))
-                else -> Result.failure(e)
-            }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    override suspend fun getNightlyRelease(owner: String, repo: String): Result<GitHubRelease> {
-        return try {
-            // Only one nightly exists at a time
-            val response: GitHubRelease =
-                client.get("https://api.github.com/repos/$owner/$repo/releases/tags/nightly").body()
-            Result.success(response)
-        } catch (e: ClientRequestException) {
-            when (e.response.status) {
-                HttpStatusCode.Forbidden -> Result.failure(Exception("Rate limit exceeded"))
-                HttpStatusCode.NotFound -> Result.failure(Exception("Nightly release not found"))
-                else -> Result.failure(e)
-            }
+            val releases = mutableListOf<GitHubRelease>()
+            var page = 1
+            do {
+                val response = client.get("https://api.github.com/repos/$owner/$repo/releases") {
+                    parameter("per_page", 100)
+                    parameter("page", page++)
+                    timeout { requestTimeoutMillis = 15_000 }
+                }
+                if (
+                    response.status == HttpStatusCode.TooManyRequests ||
+                        (response.status == HttpStatusCode.Forbidden &&
+                            (response.headers["X-RateLimit-Remaining"] == "0" ||
+                                response.headers["Retry-After"] != null))
+                ) {
+                    return Result.failure(GitHubRateLimitException())
+                }
+                if (response.status != HttpStatusCode.OK) {
+                    return Result.failure(Exception("GitHub release API returned HTTP ${response.status.value}"))
+                }
+                releases.addAll(response.body<List<GitHubRelease>>())
+            } while (response.headers["Link"]?.contains("rel=\"next\"") == true)
+            Result.success(releases)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

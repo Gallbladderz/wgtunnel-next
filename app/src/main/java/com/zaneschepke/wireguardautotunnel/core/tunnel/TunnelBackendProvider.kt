@@ -46,6 +46,12 @@ class TunnelBackendProvider(
         )
     }
 
+    override suspend fun applyGeoRoutingProfile(
+        tunnel: Tunnel,
+        mode: BackendMode.Vpn,
+        tunnelDnsConfig: TunnelDnsConfig?,
+    ): Result<Boolean> = backend.applyGeoRoutingProfile(tunnel, mode, tunnelDnsConfig)
+
     override suspend fun stopTunnel(tunnelId: Int): Result<Unit> {
         return backend.stop(tunnelId)
     }

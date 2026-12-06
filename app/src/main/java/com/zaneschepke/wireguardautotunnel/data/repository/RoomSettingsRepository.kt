@@ -1,7 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.data.repository
 
 import com.zaneschepke.wireguardautotunnel.data.dao.GeneralSettingsDao
-import com.zaneschepke.wireguardautotunnel.data.entity.GeneralSettings as Entity
 import com.zaneschepke.wireguardautotunnel.data.mapper.toDomain
 import com.zaneschepke.wireguardautotunnel.data.mapper.toEntity
 import com.zaneschepke.wireguardautotunnel.domain.enums.TunnelMode
@@ -16,10 +15,10 @@ class RoomSettingsRepository(private val settingsDao: GeneralSettingsDao) :
         settingsDao.upsert(generalSettings.toEntity())
     }
 
-    override val flow = settingsDao.getGeneralSettingsFlow().map { (it ?: Entity()).toDomain() }
+    override val flow = settingsDao.getGeneralSettingsFlow().map { it?.toDomain() ?: Domain() }
 
     override suspend fun getGeneralSettings(): Domain {
-        return (settingsDao.getGeneralSettings() ?: Entity()).toDomain()
+        return settingsDao.getGeneralSettings()?.toDomain() ?: Domain()
     }
 
     override suspend fun updateTheme(theme: Theme) {

@@ -1,5 +1,5 @@
-WG Tunnel adalah klien VPN WireGuard yang menyeimbangkan antara kesederhanaan dan ketangguhan, menjadikannya klien ideal bagi pengguna biasa maupun pengguna tingkat lanjut.
-Baik Anda hanya ingin mengotomatiskan kapan terhubung ke VPN atau Anda adalah pengguna tingkat lanjut dengan kebutuhan privasi yang kompleks, WG Tunnel siap membantu Anda.
+WG Tunnel Next adalah klien VPN WireGuard yang menyeimbangkan antara kesederhanaan dan ketangguhan, menjadikannya klien ideal bagi pengguna biasa maupun pengguna tingkat lanjut.
+Baik Anda hanya ingin mengotomatiskan kapan terhubung ke VPN atau Anda adalah pengguna tingkat lanjut dengan kebutuhan privasi yang kompleks, WG Tunnel Next siap membantu Anda.
 
 - **Terowongan Otomatis:** Aktifkan terowongan secara otomatis berdasarkan SSID Wi-Fi, koneksi Ethernet, atau jaringan data seluler.
 - **Terowongan Terpisah:** Dukungan fleksibel untuk merutekan aplikasi atau lalu lintas tertentu melalui VPN.

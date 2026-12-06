@@ -29,7 +29,6 @@ val Typography =
                 fontSize = 12.sp,
                 lineHeight = 20.sp,
                 letterSpacing = 1.sp,
-                color = LightGrey,
             ),
         bodyMedium =
             TextStyle(

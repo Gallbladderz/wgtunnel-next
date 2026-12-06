@@ -1,5 +1,6 @@
 package com.zaneschepke.wireguardautotunnel.ui.navigation.components
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode
@@ -38,9 +39,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zaneschepke.wireguardautotunnel.R
+import com.zaneschepke.wireguardautotunnel.core.geoRoutingAvailable
 import com.zaneschepke.wireguardautotunnel.ui.navigation.NavController
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route
-import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.Addresses
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.Advanced
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.AndroidIntegrations
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.Appearance
@@ -50,7 +51,6 @@ import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.ConfigEdit
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.ConfigGlobal
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.Display
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.Dns
-import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.Donate
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.EntryTunnel
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.GlobalAmnezia
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route.IPv6
@@ -96,6 +96,44 @@ fun currentRouteAsNavbarState(
     return remember(route, globalState) {
         derivedStateOf {
             when (route) {
+                Route.GeoRouting -> {
+                    NavbarState(
+                        topTitle = context.getString(R.string.geo_routing),
+                        showBottomItems = geoRoutingAvailable,
+                    )
+                }
+                Route.GeoProfiles,
+                is Route.GeoEditor,
+                Route.GeoDatabases,
+                is Route.GeoDatabase,
+                is Route.GeoCategories,
+                Route.GeoDiagnostics,
+                is Route.GeoTunnel -> {
+                    val title =
+                        when (route) {
+                            Route.GeoProfiles -> R.string.geo_profiles
+                            is Route.GeoEditor -> R.string.geo_new_profile
+                            Route.GeoDatabases,
+                            is Route.GeoDatabase -> R.string.geo_databases
+                            is Route.GeoCategories -> R.string.geo_categories
+                            Route.GeoDiagnostics -> R.string.geo_diagnostics
+                            else -> R.string.geo_routing
+                        }
+                    val toolbar = navController.toolbarOverrides[route]
+                    NavbarState(
+                        topLeading = {
+                            val dispatcher =
+                                LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+                            TvBackButton {
+                                if (route is Route.GeoEditor && dispatcher != null)
+                                    dispatcher.onBackPressed()
+                                else navController.pop()
+                            }
+                        },
+                        topTitle = toolbar?.topTitle ?: context.getString(title),
+                        topTrailing = toolbar?.topTrailing,
+                    )
+                }
                 Appearance -> {
                     NavbarState(
                         topLeading = { TvBackButton { navController.pop() } },
@@ -171,7 +209,6 @@ fun currentRouteAsNavbarState(
                 License -> {
                     NavbarState(
                         topLeading = { TvBackButton { navController.pop() } },
-                        showBottomItems = true,
                         topTitle = context.getString(R.string.licenses),
                     )
                 }
@@ -359,8 +396,8 @@ fun currentRouteAsNavbarState(
                 }
                 Support -> {
                     NavbarState(
+                        topLeading = { TvBackButton { navController.pop() } },
                         topTitle = context.getString(R.string.support),
-                        showBottomItems = true,
                     )
                 }
                 AndroidIntegrations -> {
@@ -557,20 +594,6 @@ fun currentRouteAsNavbarState(
                     NavbarState(
                         topLeading = { TvBackButton { navController.pop() } },
                         topTitle = context.getString(R.string.wifi_detection_method),
-                        showBottomItems = true,
-                    )
-                }
-                Donate -> {
-                    NavbarState(
-                        topLeading = { TvBackButton { navController.pop() } },
-                        topTitle = context.getString(R.string.donate_title),
-                        showBottomItems = true,
-                    )
-                }
-                Addresses -> {
-                    NavbarState(
-                        topLeading = { TvBackButton { navController.pop() } },
-                        topTitle = context.getString(R.string.addresses),
                         showBottomItems = true,
                     )
                 }

@@ -8,4 +8,6 @@ data class GitHubRelease(
     @SerialName("tag_name") val tagName: String,
     @SerialName("html_url") val htmlUrl: String? = null,
     val assets: List<Asset>,
+    val draft: Boolean = false,
+    val prerelease: Boolean = false,
 )

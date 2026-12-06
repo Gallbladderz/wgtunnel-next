@@ -3,11 +3,9 @@
     <string name="error_file_extension">ფაილი არ წარმოადგენს .conf ან .zip ფორმატს</string>
     <string name="tunnels">ტუნელები</string>
     <string name="tunnel_mobile_data">ტუნელი მობილური ინტერნეტით</string>
-    <string name="privacy_policy">კონფიდენციალურობის პოლიტიკა</string>
     <string name="okay">კარგი</string>
     <string name="tunnel_on_ethernet">ტუნელი ეზერნეტისას</string>
     <string name="prominent_background_location_message">ამ ფუნქციას Wi-Fi SSID მონიტორინგის ჩასართავად ფონური მდებარეობის ნებართვა სჭირდება, მაშინაც კი, როცა აპლიკაცია დახურულია. დამატებითი ინფორმაციისთვის იხილეთ კონფიდენციალურობის პოლიტიკა, რომელიც ბმულზეა მითითებული მხარდაჭერის ეკრანზე.</string>
-    <string name="thank_you">მადლობა რომ იყენებთ ვგ ტუნელს!</string>
     <string name="trusted_ssid_value_description">შეიყვანეთ SSID</string>
     <string name="add_tunnels_text">დაამატეთ ფაილი ან zip არქივი</string>
     <string name="add_from_qr">დაამატე QR კოდის დახმარებით</string>
@@ -42,7 +40,6 @@
     <string name="tunnel_on_wifi">ტუნელის გამოტენება Wi-Fi-ს მეშვეობით</string>
     <string name="email_subject">ვგ ტუნელის დახმარება</string>
     <string name="email_chooser">გაგზავნე მეილი…</string>
-    <string name="docs_description">წაიკითხეთ დოკუმენტაცია</string>
     <string name="email_description">მომწერეთ მეილი</string>
     <string name="error_ssid_exists">SSID უკვე დამატებულია</string>
     <string name="error_root_denied">ვერ მოვიპოვე Root გარემოცვა</string>

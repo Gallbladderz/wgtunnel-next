@@ -1,5 +1,5 @@
-O WG Tunnel é um cliente VPN WireGuard que oferece o equilíbrio perfeito entre simplicidade e robustez, tornando-o ideal tanto para usuários casuais quanto para usuários avançados.
-Seja para automatizar a conexão à sua VPN ou para usuários avançados com necessidades de privacidade complexas, o WG Tunnel atende a todas as suas necessidades.
+O WG Tunnel Next é um cliente VPN WireGuard que oferece o equilíbrio perfeito entre simplicidade e robustez, tornando-o ideal tanto para usuários casuais quanto para usuários avançados.
+Seja para automatizar a conexão à sua VPN ou para usuários avançados com necessidades de privacidade complexas, o WG Tunnel Next atende a todas as suas necessidades.
 
 Features:
 

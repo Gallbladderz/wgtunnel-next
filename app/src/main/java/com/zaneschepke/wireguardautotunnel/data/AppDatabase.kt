@@ -1,5 +1,9 @@
 package com.zaneschepke.wireguardautotunnel.data
 
+import com.zaneschepke.wireguardautotunnel.data.dao.RoutingProfileDao
+import com.zaneschepke.wireguardautotunnel.data.entity.RoutingProfileEntity
+import com.zaneschepke.wireguardautotunnel.data.entity.RoutingRuleEntity
+import com.zaneschepke.wireguardautotunnel.data.entity.TunnelRoutingEntity
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.DeleteColumn
@@ -30,6 +34,9 @@ import com.zaneschepke.wireguardautotunnel.data.entity.TunnelGroup
         [
             TunnelConfig::class,
             TunnelGroup::class,
+            RoutingProfileEntity::class,
+            RoutingRuleEntity::class,
+            TunnelRoutingEntity::class,
             ProxySettings::class,
             GeneralSettings::class,
             AutoTunnelSettings::class,
@@ -37,7 +44,7 @@ import com.zaneschepke.wireguardautotunnel.data.entity.TunnelGroup
             DnsSettings::class,
             LockdownSettings::class,
         ],
-    version = 44,
+    version = AppDatabase.SCHEMA_VERSION,
     autoMigrations =
         [
             AutoMigration(from = 1, to = 2),
@@ -80,11 +87,18 @@ import com.zaneschepke.wireguardautotunnel.data.entity.TunnelGroup
             AutoMigration(from = 41, to = 42),
             AutoMigration(from = 42, to = 43),
             AutoMigration(from = 43, to = 44),
+            AutoMigration(from = 44, to = 45),
         ],
     exportSchema = true,
 )
 @TypeConverters(DatabaseConverters::class)
 abstract class AppDatabase : RoomDatabase() {
+    companion object {
+        const val SCHEMA_VERSION = 45
+    }
+
+    abstract fun routingProfileDao(): RoutingProfileDao
+
     abstract fun tunnelConfigDoa(): TunnelConfigDao
 
     abstract fun tunnelGroupDao(): TunnelGroupDao

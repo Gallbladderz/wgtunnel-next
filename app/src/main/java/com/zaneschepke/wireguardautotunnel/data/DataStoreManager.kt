@@ -28,8 +28,6 @@ class DataStoreManager(
         val batteryDisableShown = booleanPreferencesKey("BATTERY_OPTIMIZE_DISABLE_SHOWN")
         val notificationPermissionRequested =
             booleanPreferencesKey("NOTIFICATION_PERMISSION_REQUESTED")
-        val shouldShowDonationSnackbar = booleanPreferencesKey("SHOW_DONATION_SNACK")
-        val desktopPromptShown = booleanPreferencesKey("DESKTOP_PROMPT_SHOWN")
         val strictSplitDecided = booleanPreferencesKey("STRICT_SPLIT_DECIDED")
         val strictSplitNotice = stringPreferencesKey("STRICT_SPLIT_NOTICE")
         val lastActiveTunnelIds = stringPreferencesKey("LAST_ACTIVE_TUNNEL_IDS")

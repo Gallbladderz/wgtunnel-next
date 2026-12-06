@@ -21,15 +21,15 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
         listOf(
             Library(
                 uniqueId = "github.com.wgtunnel:amneziawg-go",
-                artifactVersion = "v0.0.0-20260618075902-e1b699b2104b",
+                artifactVersion = "v3.0.0-20261117050704-c3061d2a7be8",
                 name = "AmneziaWG Go (Fork)",
                 description = "WireGuard implementation with Amnezia obfuscation",
-                website = "https://wgtunnel.com",
+                website = null,
                 developers =
                     listOf(
                         Developer(
                             name = "Zane Schepke (Fork Maintainer)",
-                            organisationUrl = "https://wgtunnel.com",
+                            organisationUrl = null,
                         ),
                         Developer(
                             name = "Jason A. Donenfeld (Original WireGuard)",
@@ -56,15 +56,15 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
             ),
             Library(
                 uniqueId = "github.com.wgtunnel:wireproxy-awg",
-                artifactVersion = "v0.0.0-20260309043206-ff4200f20ff2",
+                artifactVersion = "v0.0.0-20261122163714-947d80803970",
                 name = "Wireproxy AWG (Fork)",
                 description = "WireGuard proxy with Amnezia support",
-                website = "https://wgtunnel.com",
+                website = null,
                 developers =
                     listOf(
                         Developer(
                             name = "Zane Schepke (Fork Maintainer)",
-                            organisationUrl = "https://wgtunnel.com",
+                            organisationUrl = null,
                         ),
                         Developer(name = "Artem Russkikh (Original)", organisationUrl = null),
                     ),
@@ -73,31 +73,24 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
                 licenses =
                     setOf(
                         License(
-                            name = "MIT License",
-                            url = "https://opensource.org/licenses/MIT",
-                            spdxId = "MIT",
-                            hash = "mit-license-wireproxy-fork",
+                            name = "ISC License",
+                            url = "https://opensource.org/license/isc-license-txt",
+                            spdxId = "ISC",
+                            hash = "isc-license-wireproxy-fork",
                         ),
                     ),
                 funding = emptySet(),
                 tag = "native",
             ),
             Library(
-                uniqueId = "github.com.wgtunnel:go-socks5",
-                artifactVersion = "v0.0.0-20260307052555-86f8d93b9534",
-                name = "go-socks5 (Fork)",
+                uniqueId = "github.com.things-go:go-socks5",
+                artifactVersion = "v0.1.3",
+                name = "go-socks5",
                 description = "SOCKS5 proxy server implementation",
-                website = "https://wgtunnel.com",
-                developers =
-                    listOf(
-                        Developer(
-                            name = "Zane Schepke (Fork Maintainer)",
-                            organisationUrl = "https://wgtunnel.com",
-                        ),
-                        Developer(name = "Things-go Team (Original)", organisationUrl = null),
-                    ),
+                website = "https://github.com/things-go/go-socks5",
+                developers = listOf(Developer(name = "Things-go Team", organisationUrl = null)),
                 organization = null,
-                scm = Scm(null, null, "https://github.com/wgtunnel/go-socks5"),
+                scm = Scm(null, null, "https://github.com/things-go/go-socks5"),
                 licenses =
                     setOf(
                         License(
@@ -112,7 +105,7 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
             ),
             Library(
                 uniqueId = "github.com.miekg:dns",
-                artifactVersion = "v1.1.69",
+                artifactVersion = "v1.1.73",
                 name = "miekg/dns",
                 description = "DNS library for Go",
                 website = "https://github.com/miekg/dns",
@@ -133,7 +126,7 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
             ),
             Library(
                 uniqueId = "github.com.heiher:hev-socks5-tunnel",
-                artifactVersion = "2.15.0",
+                artifactVersion = "0428c4e + WG Tunnel Next changes",
                 name = "hev-socks5-tunnel",
                 description = "High performance SOCKS5 tunnel",
                 website = "https://github.com/heiher/hev-socks5-tunnel",
@@ -154,6 +147,24 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
             ),
         )
 
+    val bundledNotices = listOf(
+        bundledNotice(
+            context, "WG Tunnel Next", "GPL-3.0-only", "GNU GPL v3 only", "GPL-3.0-only.txt",
+            "Android client and local core. Upstream portions retain their applicable notices.",
+        ),
+        bundledNotice(
+            context, "AmneziaWG tools", "GPL-2.0-only", "GNU GPL v2 only",
+            "AmneziaWG-tools-GPL-2.0.txt", "Separate executables libam.so and libam-quick.so (ee0f0a9).",
+        ),
+        bundledNotice(
+            context, "AmneziaWG tools netlink", "LGPL-2.1-or-later", "GNU LGPL v2.1 or later",
+            "AmneziaWG-tools-netlink-LGPL-2.1.txt", "Minimized libmnl code in the am executable.",
+        ),
+        bundledNotice(
+            context, "Inter", "OFL-1.1", "SIL Open Font License 1.1", "Inter-OFL-1.1.txt",
+            "Typeface by the Inter Project Authors.",
+        ),
+    )
     val additionalLibraries =
         listOf(
             Library(
@@ -162,16 +173,16 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
                 name = "QuickieFoss",
                 description = "Camera QR code scanner",
                 website = "https://github.com/T8RIN/QuickieExtended",
-                developers = listOf(Developer(name = "T8RIN", null)),
+                developers = listOf(Developer(name = "Thomas Wirth", null), Developer(name = "T8RIN", null)),
                 organization = null,
                 scm = Scm(null, null, "https://github.com/T8RIN/QuickieExtended"),
                 licenses =
                     setOf(
                         License(
-                            name = "Apache License 2.0",
-                            url = "https://www.apache.org/licenses/LICENSE-2.0",
-                            spdxId = "Apache-2.0",
-                            hash = "apache-2-quickie",
+                            name = "MIT License",
+                            url = "https://opensource.org/licenses/MIT",
+                            spdxId = "MIT",
+                            hash = "mit-quickie",
                         ),
                     ),
                 funding = emptySet(),
@@ -202,12 +213,42 @@ fun buildLibsWithAdditionalLibraries(context: Context): Libs {
 
     return Libs(
         libraries =
-            (cleanedBaseLibs + nativeLibraries + additionalLibraries).sortedBy {
+            (cleanedBaseLibs + nativeLibraries + bundledNotices + additionalLibraries).sortedBy {
                 it.name.lowercase()
             },
         licenses =
             baseLibs.licenses +
                 nativeLibraries.flatMap { it.licenses } +
+                bundledNotices.flatMap { it.licenses } +
                 additionalLibraries.flatMap { it.licenses },
     )
 }
+
+private fun bundledNotice(
+    context: Context,
+    name: String,
+    spdx: String,
+    licenseName: String,
+    asset: String,
+    description: String,
+): Library = Library(
+    uniqueId = "wgtunnel-next:$asset",
+    artifactVersion = null,
+    name = name,
+    description = description,
+    website = null,
+    developers = emptyList(),
+    organization = null,
+    scm = null,
+    licenses = setOf(
+        License(
+            name = licenseName,
+            url = null,
+            spdxId = spdx,
+            licenseContent = context.assets.open(asset).bufferedReader().use { it.readText() },
+            hash = asset,
+        ),
+    ),
+    funding = emptySet(),
+    tag = "notice",
+)

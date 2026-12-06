@@ -9,6 +9,7 @@ import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.domain.sideeffect.GlobalSideEffect.Snackbar
 import com.zaneschepke.wireguardautotunnel.lifecyle.AppVisibilityObserver
 import com.zaneschepke.wireguardautotunnel.notification.TunnelNotificationService
+import com.zaneschepke.wireguardautotunnel.ui.screens.georouting.geoMessage
 import com.zaneschepke.wireguardautotunnel.util.StringValue.DynamicString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
@@ -169,18 +170,22 @@ class TunnelEventDispatcher(
                         )
                     }
 
-                    is TunnelErrorEvent.InternalFailure -> {
+                    is TunnelErrorEvent.InternalFailure, is TunnelErrorEvent.GeoRoutingFailure -> {
+                        val message = when (error) {
+                            is TunnelErrorEvent.InternalFailure -> error.message
+                            is TunnelErrorEvent.GeoRoutingFailure -> context.getString(error.error.geoMessage())
+                        }
                         showOrNotify(
                             scope = scope,
                             foregroundAction = {
                                 globalEffectRepository.post(
                                     Snackbar(
-                                        message = DynamicString(error.message),
+                                        message = DynamicString(message),
                                         type = ToastType.Error,
                                     ),
                                 )
                             },
-                            backgroundAction = { notificationManager.showError(error.message) },
+                            backgroundAction = { notificationManager.showError(message) },
                         )
                     }
 

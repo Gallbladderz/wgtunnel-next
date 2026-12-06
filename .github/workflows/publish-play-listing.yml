@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   publish-listing:
+    if: github.repository == 'wgtunnel/android'
     name: Publish Play Store listing
     runs-on: ubuntu-latest
     steps:

@@ -5,6 +5,7 @@ import android.content.ComponentCallbacks2
 import android.os.StrictMode
 import androidx.core.os.UserManagerCompat
 import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.wgtunnel.backend.Backend
 import com.wgtunnel.backend.BackendLog
 import com.wgtunnel.backend.LogLevel
@@ -19,7 +20,13 @@ import com.zaneschepke.wireguardautotunnel.core.shortcut.ShortcutManager
 import com.zaneschepke.wireguardautotunnel.core.tunnel.AppProvider
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelOriginHolder
 import com.zaneschepke.wireguardautotunnel.core.tunnel.TunnelProvider
+import com.zaneschepke.wireguardautotunnel.core.worker.DatAutoUpdateScheduler
 import com.zaneschepke.wireguardautotunnel.core.worker.UpdateCheckWorker
+import com.zaneschepke.wireguardautotunnel.core.geoRoutingAvailable
+import com.zaneschepke.wireguardautotunnel.data.backup.RestorePublication
+import com.zaneschepke.wireguardautotunnel.data.backup.RestoreResult
+import com.zaneschepke.wireguardautotunnel.data.backup.isSystemVpnProtected
+import com.zaneschepke.wireguardautotunnel.data.geodata.DatAssetManager
 import com.zaneschepke.wireguardautotunnel.di.Dispatcher
 import com.zaneschepke.wireguardautotunnel.di.Scope
 import com.zaneschepke.wireguardautotunnel.di.appModule
@@ -50,6 +57,8 @@ import org.koin.core.qualifier.named
 import timber.log.Timber
 
 class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider {
+
+    internal var restoreResult: RestoreResult? = null
 
     private val applicationScope: CoroutineScope by inject(named(Scope.APPLICATION))
     private val ioDispatcher: CoroutineDispatcher by inject(named(Dispatcher.IO))
@@ -83,6 +92,9 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
     @OptIn(KoinViewModelScopeApi::class)
     override fun onCreate() {
         super.onCreate()
+        // All Room/DAO consumers are created below, after the previous process has exited.
+        restoreResult = RestorePublication(getDatabasePath(getString(R.string.db_name)))
+            .complete(systemVpnProtected = { isSystemVpnProtected(this) })
         BackendLog.setMinLevel(if (BuildConfig.DEBUG) LogLevel.Debug else LogLevel.Info)
         startKoin {
             androidContext(this@WireGuardAutoTunnel)
@@ -125,10 +137,17 @@ class WireGuardAutoTunnel : Application(), KoinComponent, Configuration.Provider
         // WorkManager keeps its database in credential encrypted storage, which is locked until the
         // first unlock after boot.
         if (
-            BuildConfig.FLAVOR == Constants.STANDALONE_FLAVOR &&
+            BuildConfig.FLAVOR == Constants.NEXT_FLAVOR &&
                 UserManagerCompat.isUserUnlocked(this)
         ) {
             UpdateCheckWorker.start(this)
+        }
+
+        if (geoRoutingAvailable && UserManagerCompat.isUserUnlocked(this)) {
+            applicationScope.launch(ioDispatcher) {
+                DatAutoUpdateScheduler(WorkManager.getInstance(this@WireGuardAutoTunnel))
+                    .observe(get<DatAssetManager>())
+            }
         }
 
         applicationScope.launch(ioDispatcher) {

@@ -31,6 +31,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -55,6 +56,8 @@ fun SurfaceRow(
     trailing: @Composable ((Modifier) -> Unit)? = null,
     trailingOutsideClickTarget: Boolean = false,
     requestInitialFocus: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    titleContent: @Composable (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val isTv = LocalIsAndroidTV.current
@@ -98,7 +101,7 @@ fun SurfaceRow(
                 .fillMaxWidth()
                 .indication(interactionSource, ripple())
                 .background(
-                    if (!selected) MaterialTheme.colorScheme.surface
+                    if (!selected) containerColor
                     else MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
                 )
                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -171,11 +174,15 @@ fun SurfaceRow(
                     modifier = Modifier.padding(end = 16.dp).weight(1f),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (enabled) MaterialTheme.colorScheme.onSurface else Disabled,
-                    )
+                    if (titleContent != null) {
+                        titleContent()
+                    } else {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (enabled) MaterialTheme.colorScheme.onSurface else Disabled,
+                        )
+                    }
                     if (description != null) {
                         description()
                     }
@@ -210,6 +217,8 @@ fun SurfaceRow(
     trailing: @Composable ((Modifier) -> Unit)? = null,
     trailingOutsideClickTarget: Boolean = false,
     requestInitialFocus: Boolean = false,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    titleContent: @Composable (() -> Unit)? = null,
 ) {
     SurfaceRow(
         title = AnnotatedString(title),
@@ -223,6 +232,8 @@ fun SurfaceRow(
         trailing = trailing,
         trailingOutsideClickTarget = trailingOutsideClickTarget,
         requestInitialFocus = requestInitialFocus,
+        containerColor = containerColor,
         modifier = modifier,
+        titleContent = titleContent,
     )
 }

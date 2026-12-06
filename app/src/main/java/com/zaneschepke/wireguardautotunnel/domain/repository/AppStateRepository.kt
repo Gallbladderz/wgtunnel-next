@@ -17,14 +17,6 @@ interface AppStateRepository {
 
     suspend fun setNotificationPermissionRequested(requested: Boolean)
 
-    suspend fun setShouldShowDonationSnackbar(show: Boolean)
-
-    suspend fun shouldShowDonationSnackbar(): Boolean
-
-    suspend fun isDesktopPromptShown(): Boolean
-
-    suspend fun setDesktopPromptShown(shown: Boolean)
-
     suspend fun isStrictSplitDecided(): Boolean
 
     suspend fun setStrictSplitDecided(decided: Boolean)

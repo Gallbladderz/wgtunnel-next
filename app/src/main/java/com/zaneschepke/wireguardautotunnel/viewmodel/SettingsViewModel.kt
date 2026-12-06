@@ -178,8 +178,4 @@ class SettingsViewModel(
     fun setSeamlessRecoveryBounceDelay(seconds: Int) = intent {
         settingsRepository.updateSeamlessRecoveryBounceDelay(seconds)
     }
-
-    fun setAlreadyDonated(to: Boolean) = intent {
-        settingsRepository.upsert(state.settings.copy(alreadyDonated = to))
-    }
 }

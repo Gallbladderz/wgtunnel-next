@@ -8,6 +8,4 @@ fun Entity.toDomain(): Domain =
         isLocationDisclosureShown = isLocationDisclosureShown,
         isBatteryOptimizationDisableShown = isBatteryOptimizationDisableShown,
         isNotificationPermissionRequested = isNotificationPermissionRequested,
-        shouldShowDonationSnackbar = shouldShowDonationSnackbar,
-        isDesktopPromptShown = isDesktopPromptShown,
     )

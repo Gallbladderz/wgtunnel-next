@@ -25,10 +25,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.zaneschepke.wireguardautotunnel.core.geoRoutingAvailable
 import com.zaneschepke.wireguardautotunnel.ui.LocalIsAndroidTV
 import com.zaneschepke.wireguardautotunnel.ui.common.animations.AnimatedFloatIcon
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Tab
 import com.zaneschepke.wireguardautotunnel.ui.theme.SilverTree
+
+private val visibleTabs = Tab.entries.filter { it != Tab.GEO_ROUTING || geoRoutingAvailable }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -42,7 +45,7 @@ fun BottomNavbar(isAutoTunnelActive: Boolean, currentTab: Tab, onTabSelected: (T
         content = {
             val arrangement = BottomAppBarDefaults.FlexibleFixedHorizontalArrangement
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = arrangement) {
-                Tab.entries.forEach { tab ->
+                visibleTabs.forEach { tab ->
                     val interactionSource = remember { MutableInteractionSource() }
                     val isSelected = currentTab == tab
                     val hasBadge = tab == Tab.AUTOTUNNEL && isAutoTunnelActive

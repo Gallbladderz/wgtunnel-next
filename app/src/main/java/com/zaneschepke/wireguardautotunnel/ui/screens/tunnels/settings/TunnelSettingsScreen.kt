@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.CallMerge
 import androidx.compose.material.icons.automirrored.outlined.CallSplit
 import androidx.compose.material.icons.outlined.Bolt
@@ -33,6 +34,7 @@ import com.zaneschepke.wireguardautotunnel.ui.common.button.ThemedSwitch
 import com.zaneschepke.wireguardautotunnel.ui.common.label.GroupLabel
 import com.zaneschepke.wireguardautotunnel.ui.common.text.DescriptionText
 import com.zaneschepke.wireguardautotunnel.ui.navigation.Route
+import com.zaneschepke.wireguardautotunnel.core.geoRoutingAvailable
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.splittunnel.components.SplitAppsDescription
 import com.zaneschepke.wireguardautotunnel.ui.theme.Disabled
 import com.zaneschepke.wireguardautotunnel.viewmodel.SharedAppViewModel
@@ -69,6 +71,14 @@ fun TunnelSettingsScreen(
                 title = stringResource(R.string.view_configuration),
                 onClick = { navController.push(Route.Config(tunnel.id)) },
             )
+            if (geoRoutingAvailable) {
+                SurfaceRow(
+                    leading = { Icon(Icons.Outlined.Public, contentDescription = null) },
+                    title = stringResource(R.string.geo_routing),
+                    trailing = { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null) },
+                    onClick = { navController.push(Route.GeoTunnel(tunnel.id)) },
+                )
+            }
             if (uiState.activeConfig != null) {
                 SurfaceRow(
                     leading = { Icon(Icons.Outlined.Bolt, contentDescription = null) },

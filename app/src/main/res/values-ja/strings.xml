@@ -3,10 +3,8 @@
     <string name="error_file_extension">ファイルが.confまたは.zipではありません</string>
     <string name="tunnels">VPNトンネル</string>
     <string name="tunnel_mobile_data">モバイルデータでのトンネルの有効化</string>
-    <string name="privacy_policy">プライバシーポリシーを見る</string>
     <string name="tunnel_on_ethernet">Ethernetでのトンネルの有効化</string>
     <string name="prominent_background_location_message">この機能は、アプリケーションを閉じている間でもWi-Fi SSIDの監視を可能にするため、バックグラウンドでの位置情報の許可が必要です。 詳しくはサポート画面のプライバシーポリシーをご覧ください。</string>
-    <string name="thank_you">WGトンネルをご利用いただきありがとうございます！</string>
     <string name="add_tunnels_text">ファイルまたはzipから追加する</string>
     <string name="add_from_qr">QRコードから追加</string>
     <string name="tunnel_name">VPNトンネル名</string>

@@ -11,6 +11,7 @@ on:
 
 jobs:
   update:
+    if: github.repository == 'wgtunnel/android'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1

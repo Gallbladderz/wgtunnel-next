@@ -22,6 +22,7 @@ permissions:
 
 jobs:
   publish-zapstore:
+    if: github.repository == 'wgtunnel/android'
     name: Publish to Zapstore
     runs-on: ubuntu-latest
     steps:

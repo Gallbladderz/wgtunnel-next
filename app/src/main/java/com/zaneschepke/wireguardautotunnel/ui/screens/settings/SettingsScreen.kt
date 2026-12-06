@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Launch
 import androidx.compose.material.icons.automirrored.outlined.ViewQuilt
 import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.MonitorHeart
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
@@ -34,6 +38,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -58,10 +63,12 @@ import com.zaneschepke.wireguardautotunnel.ui.screens.settings.components.Backup
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.components.BackupEncryptionDialog
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.monitoring.MonitoringSection
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.proxy.compoents.AppModeBottomSheet
+import com.zaneschepke.wireguardautotunnel.util.Constants
 import com.zaneschepke.wireguardautotunnel.util.StringValue
 import com.zaneschepke.wireguardautotunnel.util.extensions.asString
 import com.zaneschepke.wireguardautotunnel.util.extensions.asTitleString
 import com.zaneschepke.wireguardautotunnel.util.extensions.capitalize
+import com.zaneschepke.wireguardautotunnel.util.extensions.openWebUrl
 import com.zaneschepke.wireguardautotunnel.viewmodel.SettingsViewModel
 import com.zaneschepke.wireguardautotunnel.viewmodel.SharedAppViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -74,6 +81,7 @@ fun SettingsScreen(
     sharedViewModel: SharedAppViewModel = koinActivityViewModel(),
 ) {
     val context = LocalContext.current
+    val docsLanguage = LocalConfiguration.current.locales[0].language
     val navController = LocalNavController.current
     val isTv = LocalIsAndroidTV.current
 
@@ -292,6 +300,25 @@ fun SettingsScreen(
                         )
                     }
                 },
+            )
+            SurfaceRow(
+                leading = { Icon(Icons.Outlined.Description, contentDescription = null) },
+                title = stringResource(R.string.documentation),
+                trailing = { Icon(Icons.AutoMirrored.Outlined.Launch, contentDescription = null) },
+                onClick = {
+                    val url = Constants.DOCUMENTATION_URL + if (docsLanguage == "ru") "ru/" else ""
+                    context.openWebUrl(url).onFailure {
+                        sharedViewModel.showSnackMessage(
+                            StringValue.StringResource(R.string.no_browser_detected),
+                            ToastType.Error,
+                        )
+                    }
+                },
+            )
+            SurfaceRow(
+                leading = { Icon(Icons.Outlined.HelpOutline, contentDescription = null) },
+                title = stringResource(R.string.support),
+                onClick = { navController.push(Route.Support) },
             )
         }
     }

@@ -19,6 +19,12 @@ interface TunnelProvider {
         outerConfig: Config? = null,
     ): Result<Unit>
 
+    suspend fun applyGeoRoutingProfile(
+        tunnel: Tunnel,
+        mode: BackendMode.Vpn,
+        tunnelDnsConfig: TunnelDnsConfig?,
+    ): Result<Boolean>
+
     suspend fun stopTunnel(tunnelId: Int): Result<Unit>
 
     suspend fun stopActiveTunnels(): Result<Unit>

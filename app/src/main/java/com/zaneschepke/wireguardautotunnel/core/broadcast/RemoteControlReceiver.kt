@@ -9,7 +9,7 @@ import com.zaneschepke.wireguardautotunnel.di.Scope
 import com.zaneschepke.wireguardautotunnel.domain.model.GeneralSettings
 import com.zaneschepke.wireguardautotunnel.domain.repository.GeneralSettingRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
-import com.zaneschepke.wireguardautotunnel.util.Constants
+import com.zaneschepke.wireguardautotunnel.BuildConfig
 import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -34,7 +34,7 @@ class RemoteControlReceiver : BroadcastReceiver(), KoinComponent {
         STOP_AUTO_TUNNEL("STOP_AUTO_TUNNEL");
 
         fun getFullAction(): String {
-            return "${Constants.BASE_PACKAGE}.$suffix"
+            return "${BuildConfig.REMOTE_ACTION_PREFIX}.$suffix"
         }
 
         companion object {

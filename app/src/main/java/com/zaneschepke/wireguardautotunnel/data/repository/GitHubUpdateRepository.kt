@@ -1,16 +1,15 @@
 package com.zaneschepke.wireguardautotunnel.data.repository
 
 import android.os.Build
-import com.zaneschepke.wireguardautotunnel.BuildConfig
-import com.zaneschepke.wireguardautotunnel.data.mapper.GitHubReleaseMapper
+import com.vdurmont.semver4j.Semver
+import com.vdurmont.semver4j.SemverException
+import com.zaneschepke.wireguardautotunnel.data.entity.GitHubRelease
 import com.zaneschepke.wireguardautotunnel.data.network.GitHubApi
 import com.zaneschepke.wireguardautotunnel.domain.model.AppUpdate
 import com.zaneschepke.wireguardautotunnel.domain.repository.UpdateRepository
 import com.zaneschepke.wireguardautotunnel.util.Constants
-import com.zaneschepke.wireguardautotunnel.util.NumberUtils
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 
 class GitHubUpdateRepository(
     private val gitHubApi: GitHubApi,
@@ -21,38 +20,40 @@ class GitHubUpdateRepository(
 
     override suspend fun checkForUpdate(currentVersion: String): Result<AppUpdate?> =
         withContext(ioDispatcher) {
-            Timber.i("Checking for update (current=$currentVersion)")
-            val isNightly = BuildConfig.VERSION_NAME.contains("nightly", ignoreCase = true)
-            val release =
-                if (isNightly) {
-                    gitHubApi.getNightlyRelease(githubOwner, githubRepo).onFailure(Timber::e)
-                } else {
-                    gitHubApi.getLatestRelease(githubOwner, githubRepo).onFailure(Timber::e)
-                }
-            release.map { release ->
-                val choice =
-                    ApkAssetSelector.select(
-                        release.assets,
-                        Constants.STANDALONE_FLAVOR,
-                        Build.SUPPORTED_ABIS.toList(),
-                    ) ?: return@map null
-                val newVersion = choice.version
-
-                Timber.i(
-                    "Latest version: $newVersion (${choice.asset.name}), current version: $currentVersion",
-                )
-                val updateAvailable =
-                    if (isNightly) {
-                        newVersion != currentVersion
-                    } else {
-                        NumberUtils.compareVersions(newVersion, currentVersion) > 0
-                    }
-
-                if (updateAvailable) {
-                    GitHubReleaseMapper.toAppUpdate(release, choice.asset, newVersion)
-                } else {
-                    null
-                }
+            gitHubApi.getReleases(githubOwner, githubRepo).mapCatching {
+                selectUpdate(it, currentVersion, Build.SUPPORTED_ABIS.toList())
             }
         }
+
+    companion object {
+        internal fun selectUpdate(
+            releases: List<GitHubRelease>,
+            currentVersion: String,
+            supportedAbis: List<String>,
+        ): AppUpdate? {
+            val installed = Semver(currentVersion, Semver.SemverType.STRICT)
+            var newest = installed
+            var update: AppUpdate? = null
+            for (release in releases) {
+                if (release.draft || !release.tagName.startsWith("v")) continue
+                val versionName = release.tagName.removePrefix("v")
+                val version =
+                    try {
+                        Semver(versionName, Semver.SemverType.STRICT)
+                    } catch (_: SemverException) {
+                        continue
+                    }
+                if (installed.isStable && (release.prerelease || !version.isStable)) continue
+                if (version <= newest) continue
+
+                val apk = ApkAssetSelector.select(release.assets, versionName, supportedAbis)
+                    ?: continue
+                val releaseUrl = "${Constants.RELEASES_URL}/tag/${release.tagName}"
+                if (release.htmlUrl != releaseUrl) continue
+                newest = version
+                update = AppUpdate(versionName, releaseUrl, apk.name)
+            }
+            return update
+        }
+    }
 }

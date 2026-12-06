@@ -8,9 +8,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.core.content.FileProvider
 import androidx.core.net.toUri
-import com.zaneschepke.wireguardautotunnel.BuildConfig
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.util.Constants
 import com.zaneschepke.wireguardautotunnel.util.FileUtils
@@ -78,8 +76,7 @@ fun Context.hasSAFSupport(mimeType: String): Boolean {
 fun Context.launchSupportEmail(): Result<Unit> = runCatching {
     val intent =
         Intent(Intent.ACTION_SENDTO).apply {
-            data = "mailto:".toUri()
-            putExtra(Intent.EXTRA_EMAIL, arrayOf(getString(R.string.my_email)))
+            data = Constants.SUPPORT_EMAIL_URI.toUri()
             putExtra(Intent.EXTRA_SUBJECT, getString(R.string.email_subject))
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -140,32 +137,6 @@ fun Context.launchAppSettings() {
         }
 }
 
-fun Context.canInstallPackages(): Boolean {
-    return packageManager.canRequestPackageInstalls()
-}
-
-fun Context.requestInstallPackagesPermission() {
-    val intent =
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-            data = "package:${packageName}".toUri()
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-    startActivity(intent)
-}
-
-fun Context.apkInstallIntent(apkFile: File): Intent {
-    val apkUri = FileProvider.getUriForFile(this, BuildConfig.FILE_PROVIDER_AUTHORITY, apkFile)
-    return Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(apkUri, "application/vnd.android.package-archive")
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-}
-
-fun Context.installApk(apkFile: File) {
-    startActivity(apkInstallIntent(apkFile))
-}
-
 fun Context.launchPlayStoreListing(): Result<Unit> = runCatching {
     val intent =
         Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri()).apply {
@@ -173,20 +144,6 @@ fun Context.launchPlayStoreListing(): Result<Unit> = runCatching {
             setPackage("com.android.vending")
         }
 
-    if (intent.resolveActivity(packageManager) != null) {
-        startActivity(intent)
-    } else {
-        throw IllegalStateException("Play Store not found")
-    }
-}
-
-fun Context.launchPlayStoreReview(): Result<Unit> = runCatching {
-    val uri = "market://details?id=$packageName&showAllReviews=true".toUri()
-    val intent =
-        Intent(Intent.ACTION_VIEW, uri).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            setPackage("com.android.vending")
-        }
     if (intent.resolveActivity(packageManager) != null) {
         startActivity(intent)
     } else {

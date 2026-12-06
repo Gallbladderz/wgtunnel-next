@@ -23,7 +23,7 @@ import com.dokar.sonner.ToastType
 import com.zaneschepke.wireguardautotunnel.R
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.logs.components.LogList
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.logs.components.LogsBottomSheet
-import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.EmptyStateLottie
+import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.components.EmptyState
 import com.zaneschepke.wireguardautotunnel.ui.sideeffect.LocalSideEffect
 import com.zaneschepke.wireguardautotunnel.util.StringValue
 import com.zaneschepke.wireguardautotunnel.viewmodel.LoggerViewModel
@@ -112,7 +112,7 @@ fun LogsScreen(
     ) { isEmpty ->
         if (isEmpty) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                EmptyStateLottie(message = stringResource(R.string.no_tunnels_yet))
+                EmptyState(message = stringResource(R.string.no_tunnels_yet))
             }
         } else {
             LogList(

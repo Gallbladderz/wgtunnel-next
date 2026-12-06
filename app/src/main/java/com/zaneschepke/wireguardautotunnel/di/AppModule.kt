@@ -8,6 +8,9 @@ import com.zaneschepke.logcatter.LogcatReader
 import com.zaneschepke.wireguardautotunnel.BuildConfig
 import com.zaneschepke.wireguardautotunnel.core.shortcut.DynamicShortcutManager
 import com.zaneschepke.wireguardautotunnel.core.shortcut.ShortcutManager
+import com.zaneschepke.wireguardautotunnel.data.geodata.DatAssetManager
+import com.zaneschepke.wireguardautotunnel.data.repository.RoomRoutingProfileRepository
+import com.zaneschepke.wireguardautotunnel.data.repository.roomDatProfileReferences
 import com.zaneschepke.wireguardautotunnel.domain.repository.GlobalEffectRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.SelectedTunnelsRepository
 import com.zaneschepke.wireguardautotunnel.notification.AndroidNotificationService
@@ -16,6 +19,8 @@ import com.zaneschepke.wireguardautotunnel.service.ServiceManager
 import com.zaneschepke.wireguardautotunnel.service.autotunnel.AutoTunnelStateHolder
 import com.zaneschepke.wireguardautotunnel.util.FileUtils
 import com.zaneschepke.wireguardautotunnel.util.network.NetworkUtils
+import com.zaneschepke.wireguardautotunnel.ui.screens.georouting.GeoRoutingViewModel
+import com.zaneschepke.wireguardautotunnel.ui.screens.georouting.RoutingEditorViewModel
 import com.zaneschepke.wireguardautotunnel.viewmodel.AutoTunnelViewModel
 import com.zaneschepke.wireguardautotunnel.viewmodel.ConfigEditViewModel
 import com.zaneschepke.wireguardautotunnel.viewmodel.DnsViewModel
@@ -69,7 +74,11 @@ val appModule = module {
         androidContext().getSystemService(Context.POWER_SERVICE) as PowerManager
     }
     singleOf(::AndroidNotificationService) bind NotificationService::class
-    single { ServiceManager(androidContext()) }
+    single {
+        DatAssetManager(androidContext(), get(named(Dispatcher.IO)), roomDatProfileReferences(get()))
+    }
+    singleOf(::RoomRoutingProfileRepository)
+    single { ServiceManager(androidContext(), get(), get()) }
 
     singleOf(::GlobalEffectRepository)
 
@@ -79,6 +88,8 @@ val appModule = module {
 
     single { NetworkUtils(get(named(Dispatcher.IO))) }
 
+    viewModel { GeoRoutingViewModel(androidContext(), get(), get(), get(), get(), get()) }
+    viewModel { (id: String?) -> RoutingEditorViewModel(get(), id) }
     viewModelOf(::AutoTunnelViewModel)
     viewModel { (id: Int?) -> ConfigEditViewModel(get(), get(), get(), get(), get(), get(), id) }
     viewModelOf(::DnsViewModel)
@@ -90,7 +101,7 @@ val appModule = module {
     viewModelOf(::SettingsViewModel)
     viewModelOf(::SharedAppViewModel)
     viewModel { (id: Int) -> SplitTunnelViewModel(get(), get(), get(), get(), get(), id) }
-    viewModel { SupportViewModel(get(), get(), get()) }
+    viewModelOf(::SupportViewModel)
     viewModel { (id: Int) -> TunnelViewModel(get(), get(), get(), id) }
 
     singleOf(::AutoTunnelStateHolder)

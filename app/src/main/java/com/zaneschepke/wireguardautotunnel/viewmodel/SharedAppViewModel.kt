@@ -61,10 +61,8 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -99,25 +97,6 @@ class SharedAppViewModel(
 ) : OrbitContainerHost<GlobalAppUiState, GlobalAppUiState, LocalSideEffect>, ViewModel() {
 
     val globalSideEffect = globalEffectRepository.flow
-
-    private val _supportAutoUpdateRequests = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)
-    val supportAutoUpdateRequests = _supportAutoUpdateRequests.asSharedFlow()
-
-    fun requestSupportAutoUpdate(startDownload: Boolean) {
-        _supportAutoUpdateRequests.tryEmit(startDownload)
-    }
-
-    // Sticky, the Support screen may not be composed yet when this is requested
-    private val _showUpdateStatusRequested = MutableStateFlow(false)
-    val showUpdateStatusRequested = _showUpdateStatusRequested.asStateFlow()
-
-    fun requestShowUpdateStatus() {
-        _showUpdateStatusRequested.value = true
-    }
-
-    fun consumeShowUpdateStatus() {
-        _showUpdateStatusRequested.value = false
-    }
 
     private val _showSplitSystemApps = MutableStateFlow(false)
     val showSplitSystemApps = _showSplitSystemApps.asStateFlow()
@@ -227,12 +206,9 @@ class SharedAppViewModel(
                             theme = settings.theme,
                             tunnelMode = settings.tunnelMode,
                             tunnelNames = tunNames,
-                            alreadyDonated = settings.alreadyDonated,
                             isAutoTunnelActive = autoTunnelActive,
                             isLocationDisclosureShown = appState.isLocationDisclosureShown,
                             isBatteryOptimizationShown = appState.isBatteryOptimizationDisableShown,
-                            shouldShowDonationSnackbar = appState.shouldShowDonationSnackbar,
-                            isDesktopPromptShown = appState.isDesktopPromptShown,
                             selectedTunnelCount = chrome.selectedTunCount,
                             canMoveToGroup = chrome.canMoveToGroup,
                             isReorderMode = chrome.isReorderMode,
@@ -342,14 +318,6 @@ class SharedAppViewModel(
                 ),
             )
         }
-    }
-
-    fun setShouldShowDonationSnackbar(to: Boolean) = intent {
-        appStateRepository.setShouldShowDonationSnackbar(to)
-    }
-
-    fun setDesktopPromptShown(shown: Boolean) = intent {
-        appStateRepository.setDesktopPromptShown(shown)
     }
 
     fun showSnackMessage(message: StringValue, type: ToastType) = intent {

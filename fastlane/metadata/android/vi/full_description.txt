@@ -1,5 +1,5 @@
-WG Tunnel là một ứng dụng client VPN WireGuard cân bằng hoàn hảo giữa sự đơn giản và độ mạnh mẽ, khiến nó trở thành lựa chọn lý tưởng cho cả người dùng thông thường lẫn người dùng nâng cao.
-Dù bạn chỉ muốn tự động hóa việc kết nối VPN khi cần, hay là người dùng chuyên sâu với các nhu cầu bảo mật nâng cao, WG Tunnel đều đáp ứng được đầy đủ.
+WG Tunnel Next là một ứng dụng client VPN WireGuard cân bằng hoàn hảo giữa sự đơn giản và độ mạnh mẽ, khiến nó trở thành lựa chọn lý tưởng cho cả người dùng thông thường lẫn người dùng nâng cao.
+Dù bạn chỉ muốn tự động hóa việc kết nối VPN khi cần, hay là người dùng chuyên sâu với các nhu cầu bảo mật nâng cao, WG Tunnel Next đều đáp ứng được đầy đủ.
 
 - **Auto-Tunneling:** Tự động kích hoạt tunnel dựa trên SSID Wi-Fi, kết nối Ethernet, hoặc mạng dữ liệu di động.
 - **Split Tunneling:** Hỗ trợ linh hoạt định tuyến chỉ một số ứng dụng hoặc lưu lượng cụ thể đi qua VPN.

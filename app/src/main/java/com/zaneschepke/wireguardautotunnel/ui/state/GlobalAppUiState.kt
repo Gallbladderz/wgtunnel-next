@@ -5,11 +5,9 @@ import com.zaneschepke.wireguardautotunnel.ui.theme.Theme
 
 data class GlobalAppUiState(
     val isAppLoaded: Boolean = false,
-    val theme: Theme = Theme.AUTOMATIC,
+    val theme: Theme = Theme.DARK,
     val pinLockEnabled: Boolean = false,
     val tunnelMode: TunnelMode = TunnelMode.VPN,
-    val shouldShowDonationSnackbar: Boolean = false,
-    val isDesktopPromptShown: Boolean = false,
     val isLocationDisclosureShown: Boolean = false,
     val isBatteryOptimizationShown: Boolean = false,
     val isAutoTunnelActive: Boolean = false,
@@ -21,7 +19,6 @@ data class GlobalAppUiState(
     val hasGroups: Boolean = false,
     val canReorder: Boolean = false,
     val hasActiveTunnel: Boolean = false,
-    val alreadyDonated: Boolean = false,
     val isPinVerified: Boolean = false,
     val pendingWgImportUrl: String? = null,
     val isScreenRecordingProtectionEnabled: Boolean = false,

@@ -28,26 +28,22 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.CheckCircleOutline
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -67,7 +63,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
@@ -82,7 +77,6 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.dokar.sonner.TextToastAction
 import com.dokar.sonner.Toast
 import com.dokar.sonner.ToastCloseButton
 import com.dokar.sonner.ToastType
@@ -101,11 +95,6 @@ import com.zaneschepke.wireguardautotunnel.domain.repository.AppStateRepository
 import com.zaneschepke.wireguardautotunnel.domain.repository.TunnelRepository
 import com.zaneschepke.wireguardautotunnel.domain.sideeffect.GlobalSideEffect
 import com.zaneschepke.wireguardautotunnel.domain.sideeffect.NotificationPendingAction
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_AUTO_UPDATE
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_OPEN_SUPPORT
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.EXTRA_SHOW_UPDATE
-import com.zaneschepke.wireguardautotunnel.notification.NotificationService.Companion.UPDATE_AVAILABLE_NOTIFICATION_ID
 import com.zaneschepke.wireguardautotunnel.service.tile.TunnelTileRefresher
 import com.zaneschepke.wireguardautotunnel.ui.LocalIsAndroidTV
 import com.zaneschepke.wireguardautotunnel.ui.LocalNavController
@@ -120,6 +109,7 @@ import com.zaneschepke.wireguardautotunnel.ui.navigation.Tab
 import com.zaneschepke.wireguardautotunnel.ui.navigation.components.BottomNavbar
 import com.zaneschepke.wireguardautotunnel.ui.navigation.components.DynamicTopAppBar
 import com.zaneschepke.wireguardautotunnel.ui.navigation.components.currentRouteAsNavbarState
+import com.zaneschepke.wireguardautotunnel.ui.screens.georouting.geoRoutingEntries
 import com.zaneschepke.wireguardautotunnel.ui.navigation.functions.rememberNavController
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.AutoTunnelScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.autotunnel.detection.WifiDetectionMethodScreen
@@ -144,8 +134,6 @@ import com.zaneschepke.wireguardautotunnel.ui.screens.settings.monitoring.Monito
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.proxy.ProxySettingsScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.settings.security.SecurityScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.support.SupportScreen
-import com.zaneschepke.wireguardautotunnel.ui.screens.support.donate.DonateScreen
-import com.zaneschepke.wireguardautotunnel.ui.screens.support.donate.crypto.AddressesScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.support.license.LicenseScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.TunnelsScreen
 import com.zaneschepke.wireguardautotunnel.ui.screens.tunnels.settings.TunnelSettingsScreen
@@ -162,7 +150,6 @@ import com.zaneschepke.wireguardautotunnel.ui.theme.Straw
 import com.zaneschepke.wireguardautotunnel.ui.theme.WireguardAutoTunnelTheme
 import com.zaneschepke.wireguardautotunnel.util.FileUtils
 import com.zaneschepke.wireguardautotunnel.util.StringValue
-import com.zaneschepke.wireguardautotunnel.util.extensions.installApk
 import com.zaneschepke.wireguardautotunnel.util.extensions.isRunningOnTv
 import com.zaneschepke.wireguardautotunnel.util.extensions.openWebUrl
 import com.zaneschepke.wireguardautotunnel.util.permission.LocalNetworkPermissionHelper
@@ -191,7 +178,6 @@ class MainActivity : AppCompatActivity() {
     private val tunnelRepository: TunnelRepository by inject()
     private val networkMonitor: NetworkMonitor by inject()
     private val fileExportCoordinator: FileExportCoordinator by inject()
-    private val notificationService: NotificationService by inject()
     private val databaseBackup: DatabaseBackup by inject()
     private val appLockManager: AppLockManager by inject()
 
@@ -219,12 +205,10 @@ class MainActivity : AppCompatActivity() {
                 lifecycleScope.launch { showRestoreResult(RestoreResult.Failed) }
                 return@registerForActivityResult
             }
-            lifecycleScope.launch { finishRestore(databaseBackup.restore(uri, password)) }
+            restoreFromUri(uri, password)
         }
 
     private val snackbarChannel = Channel<GlobalSideEffect.Snackbar>(Channel.UNLIMITED)
-    private val supportDeepLinkChannel = Channel<Boolean>(Channel.BUFFERED)
-    private val showUpdateChannel = Channel<Unit>(Channel.BUFFERED)
     private val pendingConfigImport = MutableStateFlow<Uri?>(null)
 
     @OptIn(ExperimentalMaterial3Api::class)
@@ -254,17 +238,15 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(uiState.isAppLoaded) {
                 if (uiState.isAppLoaded) {
                     viewModel.syncLocale()
+                    val app = application as WireGuardAutoTunnel
+                    val result = app.restoreResult
+                    app.restoreResult = null
+                    if (result != null) showRestoreResult(result)
                 }
             }
 
             val toaster = rememberToasterState()
             var showVpnPermissionDialog by remember { mutableStateOf(false) }
-            var coldStartAutoUpdate by remember {
-                mutableStateOf(intent?.getBooleanExtra(EXTRA_AUTO_UPDATE, false) == true)
-            }
-            var coldStartShowUpdate by remember {
-                mutableStateOf(intent?.getBooleanExtra(EXTRA_SHOW_UPDATE, false) == true)
-            }
             var vpnPermissionDenied by remember { mutableStateOf(false) }
             var requestingTunnelMode by remember {
                 mutableStateOf<Pair<TunnelMode?, TunnelConfig?>>(Pair(null, null))
@@ -338,12 +320,6 @@ class MainActivity : AppCompatActivity() {
             val startingStack = buildList {
                 add(Route.Tunnels)
                 if (intent?.action == Intent.ACTION_APPLICATION_PREFERENCES) add(Route.Settings)
-                if (
-                    intent?.getBooleanExtra(EXTRA_OPEN_SUPPORT, false) == true ||
-                        intent?.getBooleanExtra(EXTRA_SHOW_UPDATE, false) == true
-                ) {
-                    add(Route.Support)
-                }
             }
 
             val backStack = rememberNavBackStack(*startingStack.toTypedArray())
@@ -389,40 +365,6 @@ class MainActivity : AppCompatActivity() {
                     pendingNotificationAction = null
                 }
 
-            LaunchedEffect(uiState.isAppLoaded, coldStartAutoUpdate) {
-                if (!uiState.isAppLoaded || !coldStartAutoUpdate) return@LaunchedEffect
-                coldStartAutoUpdate = false
-                notificationService.remove(UPDATE_AVAILABLE_NOTIFICATION_ID)
-                viewModel.requestSupportAutoUpdate(startDownload = true)
-            }
-
-            LaunchedEffect(uiState.isAppLoaded, coldStartShowUpdate) {
-                if (!uiState.isAppLoaded || !coldStartShowUpdate) return@LaunchedEffect
-                coldStartShowUpdate = false
-                // Kept across recreation otherwise, which would scroll again on rotation
-                intent?.removeExtra(EXTRA_SHOW_UPDATE)
-                viewModel.requestShowUpdateStatus()
-            }
-
-            LaunchedEffect(Unit) {
-                for (unit in showUpdateChannel) {
-                    if (previousRoute !is Route.Support) {
-                        navController.push(Route.Support)
-                    }
-                    viewModel.requestShowUpdateStatus()
-                }
-            }
-
-            LaunchedEffect(Unit) {
-                for (autoUpdate in supportDeepLinkChannel) {
-                    notificationService.remove(UPDATE_AVAILABLE_NOTIFICATION_ID)
-                    if (previousRoute !is Route.Support) {
-                        navController.push(Route.Support)
-                    }
-                    viewModel.requestSupportAutoUpdate(startDownload = autoUpdate)
-                }
-            }
-
             LaunchedEffect(Unit) {
                 viewModel.globalSideEffect.collectLatest { sideEffect ->
                     when (sideEffect) {
@@ -440,7 +382,6 @@ class MainActivity : AppCompatActivity() {
                         }
                         is GlobalSideEffect.Snackbar -> snackbarChannel.send(sideEffect)
                         is GlobalSideEffect.LaunchUrl -> context.openWebUrl(sideEffect.url)
-                        is GlobalSideEffect.InstallApk -> context.installApk(sideEffect.apk)
                         is GlobalSideEffect.ExportFile -> startExport(sideEffect)
                     }
                 }
@@ -582,42 +523,6 @@ class MainActivity : AppCompatActivity() {
                             )
                         }
 
-                    LaunchedEffect(Unit) {
-                        if (uiState.shouldShowDonationSnackbar && !uiState.alreadyDonated) {
-                            viewModel.setShouldShowDonationSnackbar(false)
-                            toaster.show(
-                                message =
-                                    context.getString(R.string.donation_prompt_prefix) +
-                                        " " +
-                                        context.getString(R.string.donation_prompt_link) +
-                                        " " +
-                                        context.getString(R.string.donation_prompt_suffix),
-                                type = ToastType.Normal,
-                                duration = 30_000L.milliseconds,
-                                action =
-                                    TextToastAction(
-                                        text = context.getString(R.string.donate_title),
-                                        onClick = { toastId ->
-                                            toaster.dismiss(toastId)
-                                            navController.push(Route.Donate)
-                                        },
-                                    ),
-                            )
-                        }
-                    }
-
-                    LaunchedEffect(Unit) {
-                        if (!uiState.isDesktopPromptShown) {
-                            viewModel.setDesktopPromptShown(true)
-                            toaster.show(
-                                message = context.getString(R.string.desktop_prompt_message),
-                                icon = Icons.Outlined.Celebration,
-                                type = ToastType.Normal,
-                                duration = 10_000L.milliseconds,
-                            )
-                        }
-                    }
-
                     val isPinVisible by remember { derivedStateOf { showLock } }
 
                     val currentRoute by remember {
@@ -739,6 +644,7 @@ class MainActivity : AppCompatActivity() {
                                                 ),
                                             entryProvider =
                                                 entryProvider {
+                                                    geoRoutingEntries()
                                                     entry<Route.Lock> { PinLockScreen() }
                                                     entry<Route.Tunnels> { TunnelsScreen() }
                                                     entry<Route.TunnelSettings> { key ->
@@ -840,8 +746,6 @@ class MainActivity : AppCompatActivity() {
                                                     entry<Route.Logs> { LogsScreen() }
                                                     entry<Route.Support> { SupportScreen() }
                                                     entry<Route.License> { LicenseScreen() }
-                                                    entry<Route.Donate> { DonateScreen() }
-                                                    entry<Route.Addresses> { AddressesScreen() }
                                                     entry<Route.PreferredTunnel> { key ->
                                                         PreferredTunnelScreen(key.tunnelNetwork)
                                                     }
@@ -892,28 +796,6 @@ class MainActivity : AppCompatActivity() {
                                                 0.dp,
                                                 androidx.compose.ui.graphics.Color.Transparent,
                                             )
-                                        },
-                                        actionSlot = { toast ->
-                                            (toast.action as? TextToastAction)?.let { action ->
-                                                TextButton(
-                                                    onClick = { action.onClick(toast) },
-                                                    colors =
-                                                        ButtonDefaults.textButtonColors(
-                                                            contentColor =
-                                                                MaterialTheme.colorScheme.primary,
-                                                        ),
-                                                    modifier = Modifier.fillMaxWidth(.25f),
-                                                    contentPadding =
-                                                        PaddingValues(horizontal = 12.dp),
-                                                ) {
-                                                    Text(
-                                                        text = action.text,
-                                                        fontWeight = FontWeight.Medium,
-                                                        softWrap = true,
-                                                        maxLines = 5,
-                                                    )
-                                                }
-                                            }
                                         },
                                         iconSlot = { toast ->
                                             val (icon, color) =
@@ -1023,14 +905,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun restoreFromUri(uri: Uri, password: String?) {
-        lifecycleScope.launch { finishRestore(databaseBackup.restore(uri, password)) }
-    }
-
-    private suspend fun finishRestore(result: RestoreResult) {
-        if (result == RestoreResult.Success) {
-            restartProcess()
-        } else {
-            showRestoreResult(result)
+        lifecycleScope.launch {
+            showRestoreResult(databaseBackup.restore(uri, password, ::restartProcess))
         }
     }
 
@@ -1054,25 +930,29 @@ class MainActivity : AppCompatActivity() {
                 RestoreResult.WrongPassword -> R.string.restore_failed_wrong_password
                 RestoreResult.InvalidFile -> R.string.restore_failed_invalid_file
                 RestoreResult.NewerVersion -> R.string.restore_failed_newer_version
-                RestoreResult.Failed,
-                RestoreResult.Success -> R.string.restore_failed
+                RestoreResult.Failed -> R.string.restore_failed
+                RestoreResult.ProtectionActive -> R.string.restore_protection_active
+                RestoreResult.CompletionUncertain -> R.string.restore_completion_uncertain
+                RestoreResult.Success -> R.string.restore_completed
             }
         viewModel.postSideEffect(
             GlobalSideEffect.Snackbar(
                 StringValue.StringResource(message),
-                ToastType.Error,
+                if (result == RestoreResult.Success) ToastType.Success else ToastType.Error,
             ),
         )
     }
 
-    private fun restartProcess() {
+    private fun restartProcess(): Nothing {
         val intent =
             Intent(this, MainActivity::class.java).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
             }
-        startActivity(intent)
-        finishAffinity()
-        exitProcess(0)
+        try {
+            applicationContext.startActivity(intent)
+        } finally {
+            exitProcess(0)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -1080,19 +960,6 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
         handleConfigFileIntent(intent)
         handleWgDeepLinkIntent(intent)
-        enqueueSupportDeepLink(intent)
-    }
-
-    private fun enqueueSupportDeepLink(intent: Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_SHOW_UPDATE, false) == true) {
-            intent.removeExtra(EXTRA_SHOW_UPDATE)
-            showUpdateChannel.trySend(Unit)
-        }
-        if (intent?.getBooleanExtra(EXTRA_OPEN_SUPPORT, false) != true) return
-        val autoUpdate = intent.getBooleanExtra(EXTRA_AUTO_UPDATE, false)
-        intent.removeExtra(EXTRA_OPEN_SUPPORT)
-        intent.removeExtra(EXTRA_AUTO_UPDATE)
-        supportDeepLinkChannel.trySend(autoUpdate)
     }
 
     private fun handleConfigFileIntent(intent: Intent?) {

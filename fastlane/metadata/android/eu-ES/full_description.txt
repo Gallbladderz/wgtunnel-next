@@ -1,5 +1,5 @@
-WG Tunnel WireGuard VPN bezero bat da, sinpletasunaren eta sendotasunaren arteko oreka lortzen duena, erabiltzaile arruntentzat zein erabiltzaile aurreratuentzat bezero ezin hobea bihurtuz.
-Zure VPNera noiz konektatu automatizatu nahi duzun edo pribatutasun-erabilera aurreratuak dituzun erabiltzaile aditua zaren, WG Tunnel-ek estaltzen zaitu.
+WG Tunnel Next WireGuard VPN bezero bat da, sinpletasunaren eta sendotasunaren arteko oreka lortzen duena, erabiltzaile arruntentzat zein erabiltzaile aurreratuentzat bezero ezin hobea bihurtuz.
+Zure VPNera noiz konektatu automatizatu nahi duzun edo pribatutasun-erabilera aurreratuak dituzun erabiltzaile aditua zaren, WG Tunnel Next-ek estaltzen zaitu.
 
 Ezaugarriak:
 

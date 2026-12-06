@@ -10,6 +10,7 @@ on:
 
 jobs:
   check_commits:
+    if: github.repository == 'wgtunnel/android'
     name: Check for New Commits
     runs-on: ubuntu-latest
     outputs:
@@ -30,7 +31,10 @@ jobs:
   build-standalone-nightly:
     needs:
       - check_commits
-    if: ${{ needs.check_commits.outputs.has_new_commits > 0 && inputs.release_type != 'none' }}
+    if: >-
+      ${{ github.repository == 'wgtunnel/android' && (
+        needs.check_commits.outputs.has_new_commits > 0 && inputs.release_type != 'none'
+      ) }}
     uses: ./.github/workflows/build.yml
     secrets:
       KEYSTORE: ${{ secrets.KEYSTORE }}
@@ -44,7 +48,10 @@ jobs:
   publish:
     needs:
       - build-standalone-nightly
-    if: ${{ needs.check_commits.outputs.has_new_commits > 0 && inputs.release_type != 'none' }}
+    if: >-
+      ${{ github.repository == 'wgtunnel/android' && (
+        needs.check_commits.outputs.has_new_commits > 0 && inputs.release_type != 'none'
+      ) }}
     name: publish-nightly
     runs-on: ubuntu-latest
     steps:
@@ -134,6 +141,7 @@ jobs:
             ${{ github.workspace }}/temp/**/*.apk
 
   publish-fdroid-public:
+    if: github.repository == 'wgtunnel/android'
     runs-on: ubuntu-latest
     needs:
       - publish
@@ -146,6 +154,7 @@ jobs:
           event-type: fdroid-update
 
   publish-zapstore-nightly:
+    if: github.repository == 'wgtunnel/android'
     needs:
       - publish
     uses: ./.github/workflows/publish-zapstore.yml

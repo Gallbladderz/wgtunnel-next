@@ -2,8 +2,6 @@ package com.zaneschepke.wireguardautotunnel.data.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
@@ -15,7 +13,7 @@ interface TunnelConfigDao {
 
     @Upsert suspend fun upsert(t: TunnelConfig)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveAll(t: List<TunnelConfig>)
+    @Upsert suspend fun saveAll(t: List<TunnelConfig>)
 
     @Update suspend fun updateAll(t: List<TunnelConfig>)
 

@@ -8,10 +8,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RippleConfiguration
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -22,28 +20,19 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.zaneschepke.wireguardautotunnel.ui.LocalIsAndroidTV
 
-private val DarkColorScheme =
-    darkColorScheme(
-        primary = ThemeColors.Dark.primary,
-        surface = ThemeColors.Dark.surface,
-        background = ThemeColors.Dark.background,
-        secondary = ThemeColors.Dark.secondary,
-        onSurface = ThemeColors.Dark.onSurface,
-        onSecondaryContainer = ThemeColors.Dark.primary,
-        outline = ThemeColors.Dark.outline,
-        onBackground = ThemeColors.Dark.onBackground,
+private val DarkerColorScheme =
+    DarkColorScheme.copy(
+        background = DarkColorScheme.surfaceContainerLowest,
+        surface = DarkColorScheme.surfaceContainerLowest,
+        surfaceDim = DarkColorScheme.surfaceContainerLowest,
     )
 
-private val LightColorScheme =
-    lightColorScheme(
-        primary = ThemeColors.Light.primary,
-        surface = ThemeColors.Light.surface,
-        background = ThemeColors.Light.background,
-        secondary = ThemeColors.Light.secondary,
-        onSurface = ThemeColors.Light.onSurface,
-        onSecondaryContainer = ThemeColors.Light.primary,
-        outline = ThemeColors.Light.outline,
-        onBackground = ThemeColors.Light.onBackground,
+private val AmoledColorScheme =
+    DarkerColorScheme.copy(
+        background = Color.Black,
+        surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceContainerLowest = Color.Black,
     )
 
 enum class Theme {
@@ -58,7 +47,7 @@ enum class Theme {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WireguardAutoTunnelTheme(theme: Theme = Theme.AUTOMATIC, content: @Composable () -> Unit) {
+fun WireguardAutoTunnelTheme(theme: Theme = Theme.DARK, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val isTv = LocalIsAndroidTV.current
     var isDark = isSystemInDarkTheme()
@@ -72,15 +61,11 @@ fun WireguardAutoTunnelTheme(theme: Theme = Theme.AUTOMATIC, content: @Composabl
             }
             Theme.DARKER -> {
                 isDark = true
-                DarkColorScheme.copy(surface = BalticSea, background = BalticSea)
+                DarkerColorScheme
             }
             Theme.AMOLED -> {
                 isDark = true
-                DarkColorScheme.copy(
-                    surface = Color.Black,
-                    background = Color.Black,
-                    primary = ElectricTeal,
-                )
+                AmoledColorScheme
             }
             Theme.LIGHT -> {
                 isDark = false
@@ -106,11 +91,7 @@ fun WireguardAutoTunnelTheme(theme: Theme = Theme.AUTOMATIC, content: @Composabl
                             background = Color.Black,
                         )
                 } else {
-                    DarkColorScheme.copy(
-                        surface = Color.Black,
-                        background = Color.Black,
-                        primary = ElectricTeal,
-                    )
+                    AmoledColorScheme
                 }
             }
         }

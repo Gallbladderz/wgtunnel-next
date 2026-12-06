@@ -6,7 +6,6 @@ import android.content.Intent
 import com.zaneschepke.logcatter.LogReader
 import com.zaneschepke.wireguardautotunnel.core.orchestration.StartupCoordinator
 import com.zaneschepke.wireguardautotunnel.di.Scope
-import com.zaneschepke.wireguardautotunnel.domain.repository.AppStateRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
@@ -20,8 +19,6 @@ class RestartReceiver : BroadcastReceiver(), KoinComponent {
     private val applicationScope: CoroutineScope = get(named(Scope.APPLICATION))
 
     private val startupCoordinator: StartupCoordinator by inject()
-
-    private val appStateRepository: AppStateRepository by inject()
 
     private val logReader: LogReader by inject()
 
@@ -43,7 +40,6 @@ class RestartReceiver : BroadcastReceiver(), KoinComponent {
                         Timber.i("Restoring runtime state on package upgrade")
                         startupCoordinator.restoreAfterPackageReplace()
                         logReader.deleteAndClearLogs()
-                        appStateRepository.setShouldShowDonationSnackbar(true)
                     }
 
                     else -> {

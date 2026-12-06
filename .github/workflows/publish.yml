@@ -44,10 +44,10 @@ jobs:
 
   build-fdroid:
     if: >-
-      ${{ 
-        github.event_name == 'push' || 
-        inputs.release_type != 'none' 
-      }}
+      ${{ github.repository == 'wgtunnel/android' && (
+        github.event_name == 'push' ||
+        inputs.release_type != 'none'
+      ) }}
     uses: ./.github/workflows/build.yml
     secrets:
       KEYSTORE: ${{ secrets.KEYSTORE }}
@@ -60,10 +60,10 @@ jobs:
 
   build-standalone:
     if: >-
-      ${{ 
-        github.event_name == 'push' || 
-        inputs.release_type != 'none' 
-      }}
+      ${{ github.repository == 'wgtunnel/android' && (
+        github.event_name == 'push' ||
+        inputs.release_type != 'none'
+      ) }}
     uses: ./.github/workflows/build.yml
     secrets:
       KEYSTORE: ${{ secrets.KEYSTORE }}
@@ -76,10 +76,10 @@ jobs:
 
   publish-github:
     if: >-
-      ${{ 
-        github.event_name == 'push' || 
-        inputs.release_type != 'none' 
-      }}
+      ${{ github.repository == 'wgtunnel/android' && (
+        github.event_name == 'push' ||
+        inputs.release_type != 'none'
+      ) }}
     needs:
     - build-fdroid
     - build-standalone
@@ -198,10 +198,10 @@ jobs:
   publish-fdroid-public:
     runs-on: ubuntu-latest
     if: >-
-      ${{
+      ${{ github.repository == 'wgtunnel/android' && (
         github.event_name == 'push' ||
         inputs.release_type != 'none'
-      }}
+      ) }}
     needs:
       - publish-github
     steps:
@@ -214,10 +214,10 @@ jobs:
 
   publish-zapstore:
     if: >-
-      ${{
+      ${{ github.repository == 'wgtunnel/android' && (
         github.event_name == 'push' ||
         inputs.release_type != 'none'
-      }}
+      ) }}
     needs:
       - publish-github
     uses: ./.github/workflows/publish-zapstore.yml
@@ -226,10 +226,10 @@ jobs:
 
   build-google-aab:
     if: >-
-      ${{
+      ${{ github.repository == 'wgtunnel/android' && (
         github.event_name == 'push' ||
         inputs.track != 'none'
-      }}
+      ) }}
     uses: ./.github/workflows/build-aab.yml
     secrets:
       KEYSTORE: ${{ secrets.KEYSTORE }}
@@ -241,7 +241,10 @@ jobs:
       flavor: google
 
   publish-play:
-    if: ${{ github.event_name == 'push' || inputs.track != 'none' }}
+    if: >-
+      ${{ github.repository == 'wgtunnel/android' && (
+        github.event_name == 'push' || inputs.track != 'none'
+      ) }}
     name: Publish to Google Play
     runs-on: ubuntu-latest
     needs: build-google-aab
@@ -292,7 +295,10 @@ jobs:
   publish-listing:
     # A duplicate version code must not block the store listing. always()
     # lets this run when the binary upload failed; track "none" still skips it.
-    if: ${{ always() && (github.event_name == 'push' || inputs.track != 'none') }}
+    if: >-
+      ${{ github.repository == 'wgtunnel/android' && (
+        always() && (github.event_name == 'push' || inputs.track != 'none')
+      ) }}
     name: Publish Play Store listing
     needs: publish-play
     uses: ./.github/workflows/publish-play-listing.yml
