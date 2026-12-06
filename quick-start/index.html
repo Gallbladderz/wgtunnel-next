@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Quick start · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/quick-start/" href="../ru/quick-start/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/" aria-current="page">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Quick start</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#ordinary">1–2. Import and test the tunnel</a></li><li><a href="#configure">3–8. Build and assign a profile</a></li><li><a href="#activate">9–12. Start, verify and edit</a></li></ul></details>
+<article>
+<p>Have a WireGuard or AmneziaWG configuration from a trusted source. For this walkthrough, use an Android 10+ device and a userspace tunnel with one peer and both full-tunnel AllowedIPs.</p>
+<h2 id="ordinary">1–2. Import and test the tunnel</h2>
+<ol><li>Open <strong>Tunnels</strong>, tap the plus button and choose <strong>Add from file or zip</strong>. Select your <code>.conf</code> in Android's file picker. The same menu supports QR import for compatible configurations. Keep your configuration private.</li><li>Turn on the tunnel and approve Android's VPN prompt. With Geo Routing off, open a site you expect to reach and check whether your peer reports a recent handshake after traffic. If that fails, fix <a href="../troubleshooting/#connection">the ordinary connection</a> first. Stop the tunnel for initial Geo setup.</li></ol>
+<h2 id="configure">3–8. Build and assign a profile</h2>
+<ol start="3"><li>Open the globe tab <strong>Geo Routing</strong>.</li><li>Open <strong>GeoIP and Geosite databases</strong> and choose <strong>Import local DAT</strong> or <strong>Add HTTPS source</strong>. For this example use a Geosite DAT with <code>google</code>. A GeoIP DAT is useful for IP categories and optional here. <a href="../databases/">Find a DAT and check its contents.</a></li><li>Return to <strong>Routing profiles</strong> and choose <strong>Create profile</strong>. Give it a name.</li><li>Use <strong>Add rule</strong>. Select <strong>Geosite</strong>, the imported database, category <code>google</code> and action <strong>VPN</strong>. Add a short-lived test rule above it, <strong>Domain suffix</strong> <code>example.org</code> → <strong>BLOCK</strong>.</li><li>Set <strong>Default action</strong> to VPN. Under <strong>Advanced options</strong> set <strong>Unknown-domain policy</strong> to VPN. Tap the top-bar save control.</li><li>In <strong>Tunnels</strong>, open the tunnel's settings and its <strong>Geo Routing</strong> screen. Tap <strong>Select profile</strong> and choose the saved profile.</li></ol>
+<h2 id="activate">9–12. Start, verify and edit</h2>
+<ol start="9"><li>Turn on <strong>Enable Geo Routing</strong>.</li><li>Start the tunnel. If requested on first setup, choose <strong>Initialize FakeIP and start</strong>. Confirm Android VPN permission if prompted.</li><li>Open <strong>Geo Routing diagnostics</strong> and confirm the active profile and revision. With fresh DNS and new connections, verify a known working destination through the tunnel and check the temporary BLOCK rule. If the test domain still loads, check the <a href="../dns/#limits">DNS limits</a> and active revision.</li><li>Remove the temporary rule or edit the profile, then <strong>Save</strong>. In the tunnel's Geo Routing screen choose <strong>Apply changes</strong>. Confirm the warning and check the new active revision. Save alone edits the stored copy. See <a href="../apply/">Applying changes</a>.</li></ol>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../installation/">← Installation</a>
+<a rel="next" href="../vpn-basics/">WireGuard and AmneziaWG basics →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

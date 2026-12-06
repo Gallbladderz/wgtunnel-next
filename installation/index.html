@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Installation · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/installation/" href="../ru/installation/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/" aria-current="page">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Installation</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#choose">Choose an APK</a></li><li><a href="#verify">Verify the download</a></li><li><a href="#install">Install or update</a></li></ul></details>
+<article>
+<h2 id="choose">Choose an APK</h2>
+<p>Open <a href="https://github.com/Gallbladderz/wgtunnel-next/releases/tag/v1.0.0-beta.1">the Beta 1 release</a> on GitHub and expand Assets. Ordinary VPN requires Android 8 (API 26). <a href="../compatibility/">Geo Routing</a> requires Android 10 (API 29) and a compatible tunnel.</p>
+<div class="tablewrap"><table><thead><tr><th>Variant</th><th>When to choose it</th></tr></thead><tbody><tr><td>ARM64 (<code>-arm64.apk</code>)</td><td>Android lists <code>arm64-v8a</code>.</td></tr><tr><td>ARMv7 (<code>-armv7.apk</code>)</td><td>Android supports <code>armeabi-v7a</code> and lacks ARM64 support.</td></tr><tr><td>Universal</td><td>Use the APK without an architecture suffix if uncertain, or for x86/x86_64. It contains all four ABIs and is larger.</td></tr></tbody></table></div>
+<p>With Android Platform Tools and USB debugging enabled on your own device, run <code>adb shell getprop ro.product.cpu.abilist</code>. This reports what the installed Android system supports. You can also use Universal and skip the architecture check.</p>
+<h2 id="verify">Verify the download</h2>
+<p>Download <code>SHA256SUMS.txt</code> from the same release. In the download folder, run one of these commands, substituting your actual filename. The entire hash must equal the corresponding line.</p>
+<pre><code>sha256sum wgtunnel-next-v1.0.0-beta.1.apk
+# macOS: shasum -a 256 wgtunnel-next-v1.0.0-beta.1.apk
+# PowerShell: Get-FileHash .\wgtunnel-next-v1.0.0-beta.1.apk -Algorithm SHA256</code></pre>
+<p>With <a href="https://developer.android.com/tools/apksigner">apksigner</a> from Android SDK Build Tools, verify the signature and compare <strong>Signer #1 certificate SHA-256 digest</strong> with the release certificate fingerprint below. A file hash verifies the exact download. A certificate fingerprint identifies the signing key. If either check fails, stop and download from the official release again.</p>
+<pre><code>apksigner verify --print-certs wgtunnel-next-v1.0.0-beta.1.apk</code></pre>
+<pre><code>485248a02dfc6c12edb8047b34e768a38e5111822ed3b5130b2223c3eab2abed</code></pre>
+<h2 id="install">Install or update</h2>
+<ol><li>Open the APK in Downloads. If Android asks, grant the browser or file manager permission to install unknown apps, then return to the installer.</li><li>Confirm installation. You can revoke that source permission after the APK is installed.</li><li>For updates, open <strong>Check for update</strong> on the app's support screen or visit <a href="https://github.com/Gallbladderz/wgtunnel-next/releases">GitHub Releases</a>. Read the release notes and verify the APK again. Install over the existing package with a compatible signing certificate and accepted version code.</li></ol>
+<p>Next uses <code>com.gallbladderz.wgtunnelnext</code>. Android installs it alongside original WG Tunnel and earlier test packages and gives each separate storage. It still allows only one active Android VPN per user. Export configurations or a password-protected backup from the old installation, then follow <a href="../backup/">Backup and migration</a>. Keep the old copy until you have tested the replacement.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../">← WG Tunnel Next documentation</a>
+<a rel="next" href="../quick-start/">Quick start →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

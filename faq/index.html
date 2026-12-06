@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>FAQ · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/faq/" href="../ru/faq/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/" aria-current="page">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>FAQ</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#question-1">Does it need root?</a></li><li><a href="#question-2">Do I need a private server?</a></li><li><a href="#question-3">How is it different from WG Tunnel?</a></li><li><a href="#question-4">Is it Xray or sing-box?</a></li><li><a href="#question-5">Can I use V2Fly DATs?</a></li><li><a href="#question-6">Why did Geosite miss a site?</a></li><li><a href="#question-7">Can it block ads?</a></li><li><a href="#question-8">Can some sites bypass the VPN?</a></li><li><a href="#question-9">What is FakeIP?</a></li><li><a href="#question-10">Why does an updated DAT require Apply?</a></li><li><a href="#question-11">Does the app collect data?</a></li><li><a href="#question-12">Can I use it as a firewall?</a></li><li><a href="#question-13">Why is it a beta?</a></li></ul></details>
+<article><h2 id="question-1">Does it need root?</h2><p>No for ordinary userspace VPN and Geo Routing. Kernel mode in ordinary configurations has separate device requirements.</p><h2 id="question-2">Do I need a private server?</h2><p>You need a compatible peer and valid configuration. A provider or employer can supply both.</p><h2 id="question-3">How is it different from WG Tunnel?</h2><p>It is an independent fork that adds destination rules, GeoIP/Geosite management and FakeIP-based name attribution.</p><h2 id="question-4">Is it Xray or sing-box?</h2><p>It connects to WireGuard and AmneziaWG peers. It reads compatible DAT assets and uses its own Geo Routing engine.</p><h2 id="question-5">Can I use V2Fly DATs?</h2><p>Yes, import a compatible GeoIP or Geosite DAT. Check type, edition and available categories.</p><h2 id="question-6">Why did Geosite miss a site?</h2><p>Its category may omit the hostname, a filter may exclude it, DNS may have hidden the name, or an earlier rule may win. Check the active version and compare the actual names.</p><h2 id="question-7">Can it block ads?</h2><p>It can block captured connections to listed ad domains. It cannot remove elements within a page or reliably block ads sharing the site's hostname.</p><h2 id="question-8">Can some sites bypass the VPN?</h2><p>Yes. Use DIRECT for matched destinations where permitted. Those connections use the physical network and its visible address.</p><h2 id="question-9">What is FakeIP?</h2><p>A local placeholder in a DNS reply that lets the app connect a later flow to its hostname. Read <a href="../dns/">DNS and FakeIP</a>.</p><h2 id="question-10">Why does an updated DAT require Apply?</h2><p>A live tunnel keeps a consistent snapshot. Apply or a new start loads the stored versions into a new session.</p><h2 id="question-11">Does the app collect data?</h2><p>The release has no configured telemetry or crash upload. It stores configurations on-device and contacts peers, resolvers, DAT sources and GitHub Releases as described in <a href="../privacy/">Privacy</a>.</p><h2 id="question-12">Can I use it as a firewall?</h2><p>BLOCK can reject destinations inside a running supported capture. System-wide coverage, process-stop behavior and application exclusions follow Android’s VPN lifecycle.</p><h2 id="question-13">Why is it a beta?</h2><p>The public build supports the documented paths, while cross-UID UDP isolation, physical network handovers and other combinations still need wider verification. See <a href="../compatibility/">Compatibility</a>.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../troubleshooting/">← Troubleshooting</a>
+<a rel="next" href="../architecture/">Technical architecture →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

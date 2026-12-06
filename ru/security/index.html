@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Безопасность и границы защиты · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../security/" href="../../security/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/" aria-current="page">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Безопасность и границы защиты</h1>
+
+<article>
+<h2 id="capture">Что покрывает fail-closed</h2>
+<p>Когда конфигурация Geo Routing поддерживается и Android сохраняет захват, движок отклоняет соединения, которые не может безопасно направить. При отказе пира VPN не переключается на DIRECT. BLOCK продолжает блокировать. Явно разрешённый DIRECT может работать по допустимому физическому пути. При потере физической сети прежняя сессия закрывается, а захваченный трафик может приостановиться до восстановления.</p>
+<p>Совместимое применение сохраняет захват TUN при замене сессии. Остановка и запуск, принудительная остановка, завершение процесса, отзыв разрешения или пересоздание TUN могут завершить захват. Дальнейшее поведение определяется политикой Android. В Beta 1 Geo Routing несовместим с постоянным VPN Android, системным Lockdown и блокировкой приложения. BLOCK действует на захваченный трафик активного VPN. При выборе режима защиты сверяйтесь с <a href="../compatibility/">таблицей совместимости</a>.</p>
+<h2 id="integrity">UDP, базы и конфиденциальность</h2>
+<ul><li>Ретранслятор UDP ограничивает ассоциацию ожидаемым локальным источником и временем её жизни. Изоляция UDP между Android UID <strong>проверена частично (PARTIALLY VERIFIED)</strong>. Полный сценарий между приложениями ещё требует сквозной проверки с наблюдением у адресата.</li><li>Для загрузки DAT нужны HTTPS, действительный TLS и публичный адрес. Заданный SHA-256 закрепляет содержимое файла. Приложение проверяет кандидатов и защищает версии, которые удерживает VPN. Хеш подтверждает совпадение с ожидаемым файлом; доверие к данным издателя по-прежнему важно.</li><li>DIRECT открывает физический путь и видимый адресату IP. Local DNS может раскрыть имена резолверу физической сети. Сервис также может узнать вас по учётной записи или данным приложения.</li></ul>
+<p>О возможной уязвимости сообщите через закрытый контакт поддержки в приложении. Укажите версию приложения, Android и затронутую функцию. Проверьте вложения перед отправкой. <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/SECURITY.md">Политика безопасности</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../backup/">← Резервное копирование и перенос</a>
+<a rel="next" href="../compatibility/">Совместимость и ограничения →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

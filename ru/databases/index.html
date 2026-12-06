@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Управление базами DAT · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../databases/" href="../../databases/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/" aria-current="page">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Управление базами DAT</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#sources">Найдите доверенный источник</a></li><li><a href="#add">Добавьте базу и проверьте содержимое</a></li><li><a href="#versions">Обновление, откат и удаление</a></li></ul></details>
+<article>
+<p>Откройте <strong>Geo Routing → Базы GeoIP и Geosite</strong>. Файлы DAT выпускают издатели баз. В приложении и на сайте WG Tunnel Next их копий нет.</p>
+<h2 id="sources">Найдите доверенный источник</h2>
+<div class="tablewrap"><table><thead><tr><th>Издатель</th><th>Выберите сам DAT среди вложений</th></tr></thead><tbody><tr><td><a href="https://github.com/v2fly/geoip/releases/latest">V2Fly GeoIP</a></td><td><a href="https://github.com/v2fly/geoip/releases/latest/download/geoip.dat"><code>geoip.dat</code></a> (диапазоны адресов)</td></tr><tr><td><a href="https://github.com/v2fly/domain-list-community/releases/latest">V2Fly Domain List Community</a></td><td><a href="https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat"><code>dlc.dat</code></a> (категории доменов)</td></tr><tr><td><a href="https://github.com/XTLS/Xray-rules-dat/releases/latest">Xray rules DAT</a></td><td>Варианты: <a href="https://github.com/XTLS/Xray-rules-dat/releases/latest/download/geoip-full.dat"><code>geoip-full.dat</code></a>, <a href="https://github.com/XTLS/Xray-rules-dat/releases/latest/download/geosite.dat"><code>geosite.dat</code></a>. Выпуски различаются размером и охватом.</td></tr></tbody></table></div>
+<p>Для HTTPS скопируйте ссылку на скачивание файла из Assets. Ссылка на страницу релиза ведёт на веб-страницу. Приложению нужен сам DAT. Для воспроизводимой установки укажите ссылку на конкретный выпуск вместе с хешем, а для обновлений — постоянный адрес, который поддерживает издатель. Проверьте условия использования базы.</p>
+<h2 id="add">Добавьте базу и проверьте содержимое</h2>
+<ol><li>Нажмите <strong>Импортировать локальный DAT</strong> и выберите скачанный файл. Для загрузки нажмите <strong>Добавить HTTPS-источник</strong>, введите HTTPS-адрес и нажмите <strong>Скачать</strong>.</li><li>Укажите <strong>Тип базы</strong> GeoIP или Geosite, если он известен. Если автоматическое определение дало неоднозначный результат, повторите импорт с типом от издателя.</li><li>Для HTTPS укажите ожидаемый SHA-256, если издатель его предоставляет. При несовпадении файл будет отклонён. Фиксированный хеш также отклонит любое подлинное обновление, пока вы не введёте новый доверенный хеш. Для локального файла проверьте сумму издателя до импорта и сравните с хешем импортированной версии через кнопку копирования SHA-256.</li><li>Откройте карточку базы и выберите <strong>Категории</strong>. Найдите нужную категорию, посмотрите число записей и доступные атрибуты. В разделе <strong>Подробности</strong> доступны идентификатор базы, тип, хеш и данные версии.</li></ol>
+<h2 id="versions">Обновление, откат и удаление</h2>
+<ol><li>В карточке HTTPS-базы нажмите <strong>Проверить обновление</strong>. При необходимости включите <strong>Автообновление</strong> и выберите <strong>Ежедневно</strong>, <strong>Раз в три дня</strong> или <strong>Еженедельно</strong>. Опция <strong>Только безлимитные сети</strong> откладывает работу до сети, которую Android считает нетарифицируемой. Android может сдвинуть время проверки.</li><li>Откройте <strong>История версий</strong>, чтобы просмотреть сохранённые версии. Выберите нужную или нажмите <strong>Откатить на эту версию</strong>, если она доступна и совместима с правилами. Сбой загрузки, неверный формат, несовпадение хеша или отсутствие нужной категории оставляют рабочую версию доступной.</li><li>Используйте удаление версии или всей базы для незащищённых данных. Версия, закреплённая работающим VPN, защищена. Просмотрите ссылки из профилей и импортируйте замену, прежде чем удалять нужную базу.</li><li>В настройках Geo Routing работающего туннеля выберите <strong>Применить изменения</strong> либо запустите туннель заново. Обновление и откат меняют сохранённый выбор, а работающий VPN держит прежний снимок. После применения проверьте активные версии DAT.</li></ol>
+<p>HTTPS-загрузка проверяет TLS и разрешает только публичные адреса, в том числе при перенаправлении. При работающем Geo Routing профиль может блокировать загрузку. См. <a href="../troubleshooting/#data">диагностику DAT</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../geodata/">← GeoIP и Geosite</a>
+<a rel="next" href="../dns/">DNS и FakeIP →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

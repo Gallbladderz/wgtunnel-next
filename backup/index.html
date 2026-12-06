@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Backup and migration · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/backup/" href="../ru/backup/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/" aria-current="page">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Backup and migration</h1>
+
+<article>
+<h2 id="methods">Choose what to move</h2>
+<div class="tablewrap"><table><thead><tr><th>Method</th><th>What you get</th></tr></thead><tbody><tr><td>Tunnel export</td><td>Select tunnels from the Tunnels list and use the export action; group export is available. Import the configuration or archive through <strong>Add from file or zip</strong>. A tunnel file can contain private and preshared keys.</td></tr><tr><td>Profile export</td><td>Use <strong>Export profile</strong> from a saved routing profile. JSON contains rules, settings and descriptors for required DATs. It excludes tunnel keys and DAT bytes. Use <strong>Import profile</strong> on the profiles screen and assign it to the target tunnel.</td></tr><tr><td>Application backup</td><td>Room database, including tunnels, stored profiles and rules, assignments and stored Geo enable flags. This archive excludes DAT files and their version history, FakeIP state, diagnostic logs and Android’s VPN permission. Recheck device-specific preferences after migration.</td></tr></tbody></table></div>
+<h2 id="restore">Back up and restore</h2>
+<ol><li>In <strong>Settings → Backup and restore → Backup application data</strong>, save an archive. Prefer password protection. It encrypts the database entry; the manifest remains readable. Keep the password and backup safe.</li><li>Before restore, stop tunnels and turn off auto-tunnel so it cannot start during the restore. If app Lockdown or Android Always-on is active, review the protection implications before proceeding. The app requires active protection to be stopped before restoring. Back up the destination’s current data first because restore replaces its database.</li><li>Choose <strong>Restore from backup</strong>, select the archive and provide the password if requested. After the app reloads, verify the tunnel list and restored assignments.</li><li>Re-import or re-download required DATs. In a profile import, match dependencies by database type and checksum where available. For restored profiles whose DAT ID is missing, edit affected rules to select the imported database and category and save. If using a newer replacement, recheck categories, filters and policy before applying.</li><li>Check VPN permission, auto-tunnel and the selected profile. Start, initialize FakeIP if requested on the new installation, and verify effective behavior before deleting any old installation or export.</li></ol>
+<p class="notice">Treat configuration exports and unencrypted backups like passwords. Keep them out of public issues, chats and shared folders. Protect encrypted archives and store their passwords separately.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../apply/">← Applying changes and VPN states</a>
+<a rel="next" href="../security/">Security and protection boundaries →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

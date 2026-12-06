@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Build from source · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/build/" href="../ru/build/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/" aria-current="page">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Build from source</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#tools">Prepare the build tools</a></li><li><a href="#checkout">Check out the Beta 1 sources</a></li><li><a href="#outputs">Check Gradle output and APK variants</a></li><li><a href="#sign">Release signing</a></li></ul></details>
+<article>
+<h2 id="tools">Prepare the build tools</h2>
+<p>Use Linux with a workspace on ext4, XFS or Btrfs, JDK 21, Android SDK Platform 37.1 and Platform 37, Build Tools 37.0.0, NDK 28.2.13676358, and CMake 3.22.1. Install Git, Make, curl, unzip, flock, findmnt and Python 3. Set <code>JAVA_HOME</code> and <code>ANDROID_HOME</code> to your installations. The pinned Core build prepares Go 1.27.0 with its toolchain patches. Use the Gradle wrapper shipped in each repository.</p>
+<h2 id="checkout">Check out the Beta 1 sources</h2>
+<p>Run from an empty parent directory. Core’s gitlinks pin HEV, the nested HEV SOCKS core and dependencies, and AmneziaWG-tools. Check the recursive status against the <a href="https://github.com/Gallbladderz/wgtunnel-next/releases/download/v1.0.0-beta.1/SOURCE-REVISIONS.md">release source manifest</a>. A leading minus, plus or U in status indicates an uninitialized, changed or conflicting gitlink.</p>
+<pre><code>git clone https://github.com/Gallbladderz/wgtunnel-next.git android
+git -C android checkout v1.0.0-beta.1
+git clone https://github.com/Gallbladderz/wgtunnel-next-core.git core
+git -C core checkout "$(cat android/core-revision.txt)"
+git -C core submodule update --init --recursive
+git -C core submodule status --recursive
+bash android/scripts/build-local-core-apk.sh --next-release "$PWD"</code></pre><div class="tablewrap"><table><thead><tr><th>Repository</th><th>Beta 1 commit</th></tr></thead><tbody><tr><td><a href="https://github.com/Gallbladderz/wgtunnel-next">Android</a></td><td><code>6c520ef9c43445b157d7277e6145a193b9f43acd</code></td></tr><tr><td><a href="https://github.com/Gallbladderz/wgtunnel-next-core">Core</a></td><td><code>c60294a3fb31c34e73f91552f3a65faf67ab71ee</code></td></tr><tr><td><a href="https://github.com/Gallbladderz/hev-socks5-tunnel">HEV Tunnel</a></td><td><code>a46a1a199ab4bcccf07eba797de5ceb00834aaf4</code></td></tr><tr><td><a href="https://github.com/Gallbladderz/hev-socks5-core">HEV SOCKS core</a></td><td><code>5c2f19ccf5f16cd9ba3a8838cd770e61d44ca95d</code></td></tr></tbody></table></div>
+<h2 id="outputs">Check Gradle output and APK variants</h2>
+<p>The script assembles the local Core Android artifacts and checks Gradle substitution of <code>backend</code>, <code>backend-android-jni</code>, <code>hevtunnel</code> and <code>parser</code>. Its app step is <code>./gradlew --include-build ../core :app:assembleNextRelease</code> from Android. Run the wrapper script for the pinned revision and native verification steps. Find APKs under <code>android/app/build/outputs/apk/next/release/</code>; the script accepts an optional second path to copy them after verification. Release artifacts include Universal (ARM64, ARMv7, x86 and x86_64) and ABI-specific builds. The official release publishes Universal, ARM64 and ARMv7.</p>
+<h2 id="sign">Release signing</h2>
+<p>Unsigned is the default. To use your own existing keystore, supply <code>KEY_STORE_PATH</code>, <code>SIGNING_STORE_PASSWORD</code>, <code>SIGNING_KEY_ALIAS</code> and <code>SIGNING_KEY_PASSWORD</code> in a private local signing environment. Keep secrets out of the repository, shell history and build logs. Verify output with <a href="../installation/#verify">apksigner and SHA-256</a>. Your own signing key produces its own certificate fingerprint. For an in-place update both package ID and signing identity must be compatible with the installed build and Android must accept the version code.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../architecture/">← Technical architecture</a>
+<a rel="next" href="../privacy/">Privacy, licenses and attribution →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

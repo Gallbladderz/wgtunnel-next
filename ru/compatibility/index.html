@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Совместимость и ограничения · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../compatibility/" href="../../compatibility/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/" aria-current="page">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Совместимость и ограничения</h1>
+
+<article><h2 id="matrix">Режимы и протоколы</h2><div class="tablewrap"><table><thead><tr><th>Возможность</th><th>Обычный VPN</th><th>Geo Routing Beta 1</th></tr></thead><tbody><tr><td>Android</td><td>8+ (API 26)</td><td>10+ (API 29)</td></tr><tr><td>WireGuard / AmneziaWG</td><td>Поддерживаются с совместимым пиром.</td><td>Поддерживаются с одним совместимым пиром в пользовательском режиме.</td></tr><tr><td>IPv4 / IPv6</td><td>Поддерживаются согласно конфигурации туннеля и сети.</td><td>Захват обоих семейств. VPN требует рабочих маршрутов пира. Для физического IPv6 DIRECT нужна рабочая IPv6-сеть, проверка ограничена.</td></tr><tr><td>TCP / UDP</td><td>Поддерживаются.</td><td>Поддерживаются в режиме захвата. Изоляция UDP между UID проверена частично. Серии UDP-пакетов на физических устройствах ещё не оценены.</td></tr><tr><td>QUIC / HTTP/3</td><td>Работает поверх UDP и зависит от пира и сети.</td><td>Использует путь UDP. Проверен в контролируемых сценариях. Классификация имени зависит от DNS и браузера.</td></tr><tr><td>AllowedIPs</td><td>Полные или частичные маршруты по конфигурации.</td><td>Один пир с <code>0.0.0.0/0</code> и <code>::/0</code>. Частичные маршруты не поддерживаются.</td></tr><tr><td>Несколько пиров</td><td>Поддерживаются с учётом бэкенда и конфигурации.</td><td>Не поддерживаются.</td></tr><tr><td>Multihop</td><td>Доступен в совместимых обычных конфигурациях.</td><td>Не поддерживается.</td></tr><tr><td>Постоянный VPN Android</td><td>Доступен в совместимых конфигурациях Android VPN.</td><td>Не поддерживается.</td></tr><tr><td>Системный Lockdown Android</td><td>Android может блокировать соединения вне совместимого постоянного VPN.</td><td>Не поддерживается.</td></tr><tr><td>Блокировка приложения</td><td>Самостоятельный режим захвата в совместимой обычной конфигурации.</td><td>Несовместима с Geo Routing.</td></tr><tr><td>Частный DNS Android</td><td>Поведение зависит от Android, VPN и резолвера.</td><td>Строгий режим с именем сервера не поддерживается для системного FakeIP. Автоматический режим зависит от платформы и сети.</td></tr><tr><td>Только IPv6 / NAT64</td><td>Зависит от бэкенда, endpoint и сети. Комплексной проверки Beta 1 нет.</td><td>Поддержка не подтверждена. Распознанные адреса NAT64 могут отклоняться.</td></tr><tr><td>Local / Split DNS</td><td>Доступны с настроенным резолвером и совместимыми параметрами туннеля.</td><td>Для Local и локальной ветки Split нужен разрешённый физический резолвер Android. См. <a href="../dns/#resolvers">режимы DNS</a>.</td></tr><tr><td>По приложениям</td><td>Включение и исключение приложений Android, совместимые настройки Strict Split.</td><td>Обычный выбор приложений может влиять на захват. Strict Split с правилами приложений не поддерживается. Исключённый трафик проходит мимо профиля.</td></tr><tr><td>Root / бэкенд ядра</td><td>Пользовательский VPN обходится без root. Бэкенд ядра зависит от устройства и ядра.</td><td>Только пользовательский VPN. Бэкенд ядра с root и режим прокси не поддерживаются.</td></tr></tbody></table></div><h2 id="checks">Что проверено в бета-версии</h2><p>Короткий прогон подписанного Universal на AVD подтвердил обычные WG и AWG, действия Geo Routing, совместимое применение и импорт DAT. Объём испытаний переходов физической сети и интенсивного UDP на физических устройствах ограничен. См. <a href="../security/">границы защиты</a> и <a href="../troubleshooting/">диагностику</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../security/">← Безопасность и границы защиты</a>
+<a rel="next" href="../troubleshooting/">Устранение неполадок →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Применение изменений и состояния VPN · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../apply/" href="../../apply/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/" aria-current="page">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Применение изменений и состояния VPN</h1>
+
+<article>
+<h2 id="revisions">Сохранённая и активная ревизии</h2>
+<p>Сохранение записывает ревизию профиля. При запуске создаётся рабочий снимок профиля и версий DAT. Правка профиля, смена назначения или новая база могут перевести работающий туннель в состояние <strong>Требуется перезапуск</strong> (<code>PendingRestart</code>). Диагностика тогда может показывать разные сохранённые и активные ревизии либо разные версии DAT.</p>
+<ol><li>Сохраните профиль и откройте Geo Routing в настройках туннеля.</li><li>Нажмите <strong>Применить изменения</strong>, прочитайте предупреждение и подтвердите. При совместимом применении Android сохраняет захват TUN, а сессия маршрутизации заменяется. Открытые TCP/UDP-соединения могут закрыться, приложения смогут подключиться заново.</li><li>Проверьте активную ревизию и <strong>Активные версии DAT</strong> в диагностике. Если изменились параметры, несовместимые с применением на месте, следуйте подсказке о перезапуске. Полная остановка и запуск, смена туннеля или пересоздание TUN могут прервать захват.</li></ol>
+<h2 id="states">Что означает состояние туннеля</h2>
+<div class="tablewrap"><table><thead><tr><th>Состояние</th><th>Значение и что проверить</th></tr></thead><tbody><tr><td>Подготовка / Туннель остановлен</td><td>Идёт активация либо Geo настроен, но туннель не запущен. Проверьте ошибки и назначенный профиль.</td></tr><tr><td>Активно</td><td>Сессия маршрутизации установлена. Проверьте рукопожатие и реальную передачу данных отдельно, чтобы подтвердить доступность пира.</td></tr><tr><td>Ожидание сети / Восстановление Geo Routing</td><td>Физическая сеть пропала или изменилась. Восстановление перенастраивает маршрутизацию на текущей сети по уже применённому снимку. Прежние соединения могут оборваться. После восстановления повторите запрос.</td></tr><tr><td>Geo Routing заблокирован</td><td>Безопасно восстановить или активировать сессию не удалось. Проверьте сеть и конфигурацию и повторите применение, если кнопка доступна.</td></tr></tbody></table></div>
+<p>Переход между Wi-Fi и мобильной сетью может сделать прежний DNS и соединения недействительными. При поддерживаемом восстановлении TUN сохраняется. При недоступном пире статус может остаться «Активно»: VPN не переключается на DIRECT, BLOCK продолжает блокировать, а разрешённый DIRECT может работать через исправную физическую сеть. См. <a href="../security/">границы защиты</a> и <a href="../troubleshooting/#connection">проверку рукопожатия</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../examples/">← Примеры маршрутизации</a>
+<a rel="next" href="../backup/">Резервное копирование и перенос →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

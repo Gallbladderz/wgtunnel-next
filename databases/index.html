@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Manage DAT databases · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/databases/" href="../ru/databases/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/" aria-current="page">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Manage DAT databases</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#sources">Find a trusted source</a></li><li><a href="#add">Add and inspect a database</a></li><li><a href="#versions">Update, roll back and remove</a></li></ul></details>
+<article>
+<p>Open <strong>Geo Routing → GeoIP and Geosite databases</strong>. DATs come from their publishers. WG Tunnel Next ships and hosts no copies.</p>
+<h2 id="sources">Find a trusted source</h2>
+<div class="tablewrap"><table><thead><tr><th>Publisher</th><th>Choose the raw DAT asset</th></tr></thead><tbody><tr><td><a href="https://github.com/v2fly/geoip/releases/latest">V2Fly GeoIP</a></td><td><a href="https://github.com/v2fly/geoip/releases/latest/download/geoip.dat"><code>geoip.dat</code></a> (address ranges)</td></tr><tr><td><a href="https://github.com/v2fly/domain-list-community/releases/latest">V2Fly Domain List Community</a></td><td><a href="https://github.com/v2fly/domain-list-community/releases/latest/download/dlc.dat"><code>dlc.dat</code></a> (domain categories)</td></tr><tr><td><a href="https://github.com/XTLS/Xray-rules-dat/releases/latest">Xray rules DAT</a></td><td>Examples: <a href="https://github.com/XTLS/Xray-rules-dat/releases/latest/download/geoip-full.dat"><code>geoip-full.dat</code></a>, <a href="https://github.com/XTLS/Xray-rules-dat/releases/latest/download/geosite.dat"><code>geosite.dat</code></a>. Editions differ in size and coverage.</td></tr></tbody></table></div>
+<p>For an HTTPS source, copy the asset’s download URL from Assets. A release page URL serves a web page. Use raw DAT bytes. Prefer an exact release URL plus its hash for a reproducible version, or a publisher-maintained moving URL for updates. Check the publisher’s terms.</p>
+<h2 id="add">Add and inspect a database</h2>
+<ol><li>Tap <strong>Import local DAT</strong> and choose the downloaded file. For a remote source, choose <strong>Add HTTPS source</strong>, enter its HTTPS URL and tap <strong>Download</strong>.</li><li>Set <strong>Database type</strong> to GeoIP or Geosite if known. If automatic detection reports ambiguity, retry using the publisher’s declared type.</li><li>For HTTPS, paste the expected SHA-256 if the source provides it. A mismatch rejects the candidate. A fixed expected hash also rejects legitimate future byte changes until you set the new trusted hash. For a local file, verify the publisher’s checksum before import and compare with <strong>Copy SHA-256</strong> after import.</li><li>Open the database entry and choose <strong>Categories</strong>. Search for the desired category and check its record count and available attributes. Open <strong>Details</strong> for database ID, type, checksum and version information.</li></ol>
+<h2 id="versions">Update, roll back and remove</h2>
+<ol><li>In an HTTPS database, use <strong>Check for update</strong>. Under source settings, enable <strong>Auto-update</strong> if desired and select Daily, Every three days or Weekly. <strong>Unmetered networks only</strong> lets Android wait for an unmetered connection. Android schedules the work and can delay checks.</li><li>Use <strong>Version history</strong> to see retained versions. Select or <strong>Roll back to this version</strong> when the version is available and compatible with the rules. A failed transfer, invalid data, hash mismatch or required category missing from a candidate leaves the working version available.</li><li>Use <strong>Delete version</strong> or the database’s <strong>Delete</strong> action for unprotected data. A version pinned by the running VPN is protected. Review profile references and import a replacement before removing a database you still need.</li><li>Choose <strong>Apply changes</strong> in the running tunnel’s Geo Routing settings, or start the tunnel again. Downloads and rollbacks update the stored selection, while a running VPN keeps its current snapshot. Check <strong>Active DAT versions</strong> after Apply.</li></ol>
+<p>HTTPS downloads verify TLS and require public destinations, including after redirects. With Geo Routing running, routing policy can block the download. See <a href="../troubleshooting/#data">DAT troubleshooting</a>.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../geodata/">← GeoIP and Geosite</a>
+<a rel="next" href="../dns/">DNS and FakeIP →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

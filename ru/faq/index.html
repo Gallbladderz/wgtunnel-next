@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Частые вопросы · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../faq/" href="../../faq/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/" aria-current="page">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Частые вопросы</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#question-1">Нужен ли root?</a></li><li><a href="#question-2">Нужен ли собственный сервер?</a></li><li><a href="#question-3">Чем отличается от WG Tunnel?</a></li><li><a href="#question-4">Это Xray или sing-box?</a></li><li><a href="#question-5">Можно ли использовать DAT от V2Fly?</a></li><li><a href="#question-6">Почему сайт не совпал с Geosite?</a></li><li><a href="#question-7">Можно блокировать рекламу?</a></li><li><a href="#question-8">Можно отправлять отдельные сайты мимо VPN?</a></li><li><a href="#question-9">Что такое FakeIP?</a></li><li><a href="#question-10">Почему после обновления DAT нужно применение?</a></li><li><a href="#question-11">Приложение собирает данные?</a></li><li><a href="#question-12">Можно использовать как файрвол?</a></li><li><a href="#question-13">Почему это бета?</a></li></ul></details>
+<article><h2 id="question-1">Нужен ли root?</h2><p>Для обычного пользовательского VPN и Geo Routing root не требуется. У бэкенда ядра в обычных конфигурациях свои требования.</p><h2 id="question-2">Нужен ли собственный сервер?</h2><p>Нужны совместимый пир и действующая конфигурация. Их может предоставить провайдер или организация.</p><h2 id="question-3">Чем отличается от WG Tunnel?</h2><p>Это независимый форк с правилами для адресатов, управлением GeoIP/Geosite и распознаванием имён через FakeIP.</p><h2 id="question-4">Это Xray или sing-box?</h2><p>Приложение подключается к пирам WireGuard и AmneziaWG. Оно читает совместимые DAT и использует свой движок Geo Routing.</p><h2 id="question-5">Можно ли использовать DAT от V2Fly?</h2><p>Да, импортируйте совместимый GeoIP или Geosite DAT. Проверьте тип, выпуск и доступные категории.</p><h2 id="question-6">Почему сайт не совпал с Geosite?</h2><p>В категории может отсутствовать имя, фильтр может исключить запись, DNS может скрыть имя, а раннее правило — иметь приоритет. Проверьте активную версию и фактические имена.</p><h2 id="question-7">Можно блокировать рекламу?</h2><p>Можно блокировать захваченные соединения с рекламными доменами из списка. Удалять элементы страницы и надёжно отличать рекламу на основном домене сайта приложение не умеет.</p><h2 id="question-8">Можно отправлять отдельные сайты мимо VPN?</h2><p>Да. Используйте DIRECT для подходящих адресатов. Такие соединения идут через физическую сеть с её видимым адресом.</p><h2 id="question-9">Что такое FakeIP?</h2><p>Локальный адрес-заменитель в ответе DNS, по которому приложение узнаёт имя будущего соединения. См. <a href="../dns/">DNS и FakeIP</a>.</p><h2 id="question-10">Почему после обновления DAT нужно применение?</h2><p>Работающий туннель удерживает согласованный снимок. Применение или новый запуск загружает сохранённые версии в новую сессию.</p><h2 id="question-11">Приложение собирает данные?</h2><p>В релизе не настроена отправка телеметрии и отчётов о сбоях. Конфигурации хранятся на устройстве. Пиры, резолверы, DAT-источники и GitHub Releases получают обращения, описанные в разделе <a href="../privacy/">Конфиденциальность</a>.</p><h2 id="question-12">Можно использовать как файрвол?</h2><p>BLOCK отклоняет соединения в поддерживаемом режиме захвата. Общий охват, поведение после остановки процесса и исключения приложений зависят от Android VPN.</p><h2 id="question-13">Почему это бета?</h2><p>Публичный выпуск поддерживает описанные сценарии, но изоляция UDP между UID, переходы между физическими сетями и ряд комбинаций требуют более широкой проверки. См. <a href="../compatibility/">Совместимость</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../troubleshooting/">← Устранение неполадок</a>
+<a rel="next" href="../architecture/">Техническая архитектура →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

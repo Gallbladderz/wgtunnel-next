@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Сборка из исходников · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../build/" href="../../build/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/" aria-current="page">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Сборка из исходников</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#tools">Подготовьте инструменты</a></li><li><a href="#checkout">Получите исходники Beta 1</a></li><li><a href="#outputs">Проверьте сборку Gradle и варианты APK</a></li><li><a href="#sign">Подпись релиза</a></li></ul></details>
+<article>
+<h2 id="tools">Подготовьте инструменты</h2>
+<p>Используйте Linux и каталог на ext4, XFS или Btrfs, JDK 21, Android SDK Platform 37.1 и Platform 37, Build Tools 37.0.0, NDK 28.2.13676358 и CMake 3.22.1. Установите Git, Make, curl, unzip, flock, findmnt и Python 3. Укажите пути к JDK и SDK в <code>JAVA_HOME</code> и <code>ANDROID_HOME</code>. Закреплённая сборка Core подготавливает Go 1.27.0 с нужными патчами. Используйте Gradle Wrapper каждого репозитория.</p>
+<h2 id="checkout">Получите исходники Beta 1</h2>
+<p>Запустите команды из пустого родительского каталога. Ссылки gitlink в Core закрепляют HEV, вложенный HEV SOCKS core, их зависимости и AmneziaWG-tools. Сверьте рекурсивный статус с <a href="https://github.com/Gallbladderz/wgtunnel-next/releases/download/v1.0.0-beta.1/SOURCE-REVISIONS.md">манифестом релиза</a>. Начальные символы минус, плюс или U означают отсутствующий, изменённый либо конфликтующий checkout submodule.</p>
+<pre><code>git clone https://github.com/Gallbladderz/wgtunnel-next.git android
+git -C android checkout v1.0.0-beta.1
+git clone https://github.com/Gallbladderz/wgtunnel-next-core.git core
+git -C core checkout "$(cat android/core-revision.txt)"
+git -C core submodule update --init --recursive
+git -C core submodule status --recursive
+bash android/scripts/build-local-core-apk.sh --next-release "$PWD"</code></pre><div class="tablewrap"><table><thead><tr><th>Репозиторий</th><th>Коммит Beta 1</th></tr></thead><tbody><tr><td><a href="https://github.com/Gallbladderz/wgtunnel-next">Android</a></td><td><code>6c520ef9c43445b157d7277e6145a193b9f43acd</code></td></tr><tr><td><a href="https://github.com/Gallbladderz/wgtunnel-next-core">Core</a></td><td><code>c60294a3fb31c34e73f91552f3a65faf67ab71ee</code></td></tr><tr><td><a href="https://github.com/Gallbladderz/hev-socks5-tunnel">HEV Tunnel</a></td><td><code>a46a1a199ab4bcccf07eba797de5ceb00834aaf4</code></td></tr><tr><td><a href="https://github.com/Gallbladderz/hev-socks5-core">HEV SOCKS core</a></td><td><code>5c2f19ccf5f16cd9ba3a8838cd770e61d44ca95d</code></td></tr></tbody></table></div>
+<h2 id="outputs">Проверьте сборку Gradle и варианты APK</h2>
+<p>Скрипт собирает локальный Android Core и проверяет подстановку модулей <code>backend</code>, <code>backend-android-jni</code>, <code>hevtunnel</code> и <code>parser</code>. Команда приложения — <code>./gradlew --include-build ../core :app:assembleNextRelease</code> из Android. Полный скрипт также проверяет закреплённый commit и нативный код. APK появятся в <code>android/app/build/outputs/apk/next/release/</code>. Вторым аргументом скрипта можно указать папку для копирования проверенных файлов. Сборка выпускает Universal (ARM64, ARMv7, x86, x86_64) и APK по архитектурам. В официальном релизе опубликованы Universal, ARM64 и ARMv7.</p>
+<h2 id="sign">Подпись релиза</h2>
+<p>По умолчанию APK остаются без подписи. Для собственного существующего хранилища ключей задайте <code>KEY_STORE_PATH</code>, <code>SIGNING_STORE_PASSWORD</code>, <code>SIGNING_KEY_ALIAS</code> и <code>SIGNING_KEY_PASSWORD</code> в закрытом локальном окружении. Не сохраняйте секреты в репозитории, истории команд или журналах. Проверьте APK с помощью <a href="../installation/#verify">apksigner и SHA-256</a>. Собственный ключ даст свой отпечаток. Для обновления поверх установленного приложения должны совпадать идентификатор пакета и допустимая подпись, а Android должен принять код версии.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../architecture/">← Техническая архитектура</a>
+<a rel="next" href="../privacy/">Конфиденциальность, лицензии и авторство →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

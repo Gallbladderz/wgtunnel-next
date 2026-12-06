@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>GeoIP and Geosite · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/geodata/" href="../ru/geodata/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/" aria-current="page">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>GeoIP and Geosite</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#categories">What categories mean</a></li><li><a href="#attributes">Geosite attributes</a></li><li><a href="#inverse">Inverse GeoIP and compatibility</a></li></ul></details>
+<article>
+<p>A DAT is a binary data file distributed by a publisher. Import GeoIP to match destination address ranges and Geosite to match names. The database supplies a list; your profile supplies the action.</p>
+<h2 id="categories">What categories mean</h2>
+<p>GeoIP categories group IPv4 and IPv6 prefixes, for example <code>us</code> and <code>private</code> in full data sets. A label comes from the publisher’s data and can reflect registration or network ownership. A CDN, anycast service or hosting company can answer the same name with IPs labelled for different places. The label cannot establish the server’s physical location.</p>
+<p>Geosite groups names and name patterns. V2Fly Domain List Community publishes categories such as <code>google</code>, <code>openai</code> and <code>category-ads-all</code>. Xray’s publisher maintains several editions with different coverage, including extras such as <code>located-in-cn</code> in its standard Geosite edition. Compatible DAT encodings allow import from both publishers. Their category contents, data sources and edition choices differ. Search the exact installed version before creating a rule.</p>
+<h2 id="attributes">Geosite attributes</h2>
+<p>An attribute is a publisher-supplied key on a particular list entry. In <strong>Geosite attributes</strong>, <strong>Require</strong> checks for the key even when its stored value is false. <strong>Exclude</strong> requires it to be absent. <strong>Any</strong> leaves it unfiltered. All selected conditions must hold together. For example, requiring <code>ads</code> in a category that offers it limits the rule to entries carrying that key. Inspect the record count before saving; a filter yielding zero entries matches nothing.</p>
+<h2 id="inverse">Inverse GeoIP and compatibility</h2>
+<p>Some categories carry an inverse flag. They match addresses outside the stored ranges for that family. In <strong>GeoIP inverse matching</strong>, the default Xray mode treats an address family with no ranges as a miss. V2Fly mode inverts that empty-family miss to a match. For an inverse category containing only IPv4 ranges, an IPv6 address therefore misses under Xray and matches under V2Fly. The setting affects all inverse categories in the profile. A regular category retains its ordinary meaning. When using an inverse rule, verify both families and place it after narrower exceptions.</p>
+<p><a href="../databases/">Import a database and browse its categories.</a></p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../rules/">← Rule reference</a>
+<a rel="next" href="../databases/">Manage DAT databases →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

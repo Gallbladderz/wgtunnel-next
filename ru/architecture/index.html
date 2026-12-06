@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Техническая архитектура · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../architecture/" href="../../architecture/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/" aria-current="page">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Техническая архитектура</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#path">Путь трафика</a></li><li><a href="#lifecycle">Снимки и смена сети</a></li><li><a href="#repositories">Четыре репозитория проекта</a></li></ul></details>
+<article>
+<h2 id="path">Путь трафика</h2>
+<figure><pre>Приложения Android
+  ↓ VpnService / TUN
+HEV + lwIP
+  ├─ DNS → FakeIP → настроенный резолвер
+  └─ Соединение → планировщик Go
+       ├─ VPN    → пир WireGuard / AmneziaWG
+       ├─ DIRECT → защищённый сокет физической сети
+       └─ BLOCK  → отклонение</pre><figcaption>Путь данных Geo Routing. Интерфейс Android задаёт политику и показывает состояние.</figcaption></figure>
+<p>Android, Kotlin и Compose отвечают за экраны туннелей и профилей. Android VpnService создаёт виртуальный интерфейс TUN. Изменённый HEV Tunnel и вложенный SOCKS core используют lwIP для передачи захваченных TCP и UDP в локальную точку входа Core. Core содержит парсер GeoIP/Geosite, упорядоченный движок правил Go, резолвер FakeIP, планировщик маршрутов и выбор выхода. Туннельный транспорт использует код AmneziaWG и производные WireGuard.</p>
+<h2 id="lifecycle">Снимки и смена сети</h2>
+<p>Core компилирует включённые правила с неизменяемыми версиями DAT. Android удерживает ссылки от подготовки до завершения сессии. Новые базы и правила меняют сохранённое состояние. Успешная активация создаёт применённый снимок. При совместимом Apply закрываются прежняя точка входа Geo и её соединения, сохраняются TUN и транспорт пира, затем запускается новая сессия. При сбое активации захваченный трафик остаётся заблокированным.</p>
+<p>Планировщик связывает соединение со снимком сессии, поколением сети и проверенными числовыми адресами. Для имён он использует текущий DNS и правила по доменам и адресам. Повторы с другими адресами остаются в пределах выбранного действия. Смена поколения сети делает новые операции прежней сессии недействительными. FIP3 хранит принадлежность адреса отдельно от DNS-ответов, профиля и решений по соединениям. См. <a href="../dns/#fip3">FIP3</a>.</p>
+<h2 id="repositories">Четыре репозитория проекта</h2>
+<ul><li><a href="https://github.com/Gallbladderz/wgtunnel-next">Android</a> сохраняет основу WG Tunnel и добавляет интерфейс Next, вариант релиза, работу с профилями и DAT и управление сессией в Android.</li><li><a href="https://github.com/Gallbladderz/wgtunnel-next-core">Core</a> основан на WG Tunnel Core и добавляет чтение DAT, движок правил, FakeIP, планировщик и рабочую сессию Geo.</li><li><a href="https://github.com/Gallbladderz/hev-socks5-tunnel">HEV Tunnel</a> — закреплённый форк моста HEV в Core.</li><li><a href="https://github.com/Gallbladderz/hev-socks5-core">HEV SOCKS core</a> вложен в HEV Tunnel. lwIP, HEV Task System и YAML входят через рекурсивное дерево HEV, а AmneziaWG-tools закреплён отдельно в Core.</li></ul>
+<p>Точные ревизии приведены в <a href="../build/">инструкции сборки</a>, авторство — в разделе <a href="../privacy/#licenses">лицензий</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../faq/">← Частые вопросы</a>
+<a rel="next" href="../build/">Сборка из исходников →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

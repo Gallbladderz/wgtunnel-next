@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Примеры маршрутизации · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../examples/" href="../../examples/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/" aria-current="page">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Примеры маршрутизации</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#all-vpn">Весь захваченный трафик через VPN</a></li><li><a href="#google-openai">Только Google и OpenAI через VPN</a></li><li><a href="#selected-sites">Выбранные сайты через VPN, остальные напрямую</a></li><li><a href="#ads">Блокировка рекламных доменов из списка</a></li><li><a href="#category">Блокировка категории</a></li><li><a href="#lan">Доступ к устройству локальной сети</a></li><li><a href="#geoip">Маршрутизация по GeoIP</a></li><li><a href="#combined">Сочетание Geosite и GeoIP</a></li><li><a href="#exception">Исключение из широкого правила</a></li><li><a href="#allowlist">Белый список домена и его поддоменов</a></li><li><a href="#blocklist">Чёрный список домена и известного IP</a></li></ul></details>
+<article><p>Для всех примеров нужен <a href="../compatibility/">совместимый туннель Geo Routing</a>. Создайте отдельный профиль, добавьте строки в указанном порядке, сохраните его и <a href="../apply/">примените</a>. Кнопка копирования сохранит памятку для ручного ввода. Примеры с example.org, example.com и адресами документации предназначены для подстановки собственных значений.</p><h2 id="all-vpn">Весь захваченный трафик через VPN</h2><p>DAT не нужен. Оставьте список правил пустым.</p><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>Захваченные соединения идут в туннель с учётом встроенных ограничений адресов. При сбое пира или DNS через VPN сайты могут стать недоступны. Для этой цели часто достаточно обычного полного VPN.</p><details><summary>Текст примера для копирования</summary><pre><code>По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="google-openai">Только Google и OpenAI через VPN</h2><p>Geosite с обеими категориями.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Geosite</td><td><code>google</code></td><td class="vpn">VPN</td></tr><tr><td>2</td><td>Geosite</td><td><code>openai</code></td><td class="vpn">VPN</td></tr></tbody></table></div><p><strong>По умолчанию</strong> BLOCK · <strong>Неизвестный домен</strong> BLOCK</p><p>Обе категории идут через пир. Неизвестные имена и остальные соединения блокируются. Проверьте зависимости сервисов. Если обновляете DAT через этот профиль, может понадобиться разрешить домены источника отдельно.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Geosite | google → VPN
+2. Geosite | openai → VPN
+По умолчанию → BLOCK
+Неизвестный домен → BLOCK</code></pre></details><h2 id="selected-sites">Выбранные сайты через VPN, остальные напрямую</h2><p>DAT не нужен. Укажите свой сайт вместо example.com.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Суффикс домена</td><td><code>example.com</code></td><td class="vpn">VPN</td></tr></tbody></table></div><p><strong>По умолчанию</strong> DIRECT · <strong>Неизвестный домен</strong> VPN</p><p>Известные имена вне суффикса идут напрямую, если адрес допустим. Неизвестные имена идут через VPN. Выбирайте CONTINUE, только если готовы отправлять напрямую и соединения с неизвестным доменом или по IP. Сравните публичные адреса выхода на двух сайтах, которым доверяете или которыми управляете.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Суффикс домена | example.com → VPN
+По умолчанию → DIRECT
+Неизвестный домен → VPN</code></pre></details><h2 id="ads">Блокировка рекламных доменов из списка</h2><p>Geosite с категорией category-ads-all.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Geosite</td><td><code>category-ads-all</code></td><td class="block">BLOCK</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>Домены из списка блокируются, остальной трафик обычно идёт через VPN. Реклама с того же домена, что и сайт, или без распознанного имени может остаться. Блокировка общего домена способна нарушить работу сайта.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Geosite | category-ads-all → BLOCK
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="category">Блокировка категории</h2><p>Geosite с категорией category-games.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Geosite</td><td><code>category-games</code></td><td class="block">BLOCK</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>Известные имена из категории блокируются. Проверьте установленную версию и испытайте правило на домене из списка. Это правило не классифицирует прямые обращения по IP и неизвестные имена.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Geosite | category-games → BLOCK
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="lan">Доступ к устройству локальной сети</h2><p>DAT не нужен. Используйте обычный VPN с маршрутами от администратора. Пример Geo ниже показывает, почему одного правила недостаточно.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Сеть CIDR</td><td><code>192.168.1.0/24</code></td><td class="direct">DIRECT</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>CIDR выбирает DIRECT, затем защита адресов в релизе отклоняет выход в частную сеть. Для принтера используйте обычный VPN с согласованными раздельными AllowedIPs, которые оставляют локальную сеть вне захвата, либо настройте доступ через пир обычного VPN. Учитывайте системную блокировку Android. Проверьте конкретный адрес устройства.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Сеть CIDR | 192.168.1.0/24 → DIRECT
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="geoip">Маршрутизация по GeoIP</h2><p>Полный GeoIP DAT с обычной категорией us.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>GeoIP</td><td><code>us</code></td><td class="direct">DIRECT</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>Реальный адрес из установленных диапазонов US может идти напрямую. Остальные адреса идут через VPN. Доменных правил нет, поэтому политика VPN для неизвестных имён не перекрывает IP-совпадение. Новый DNS-ответ или DAT может изменить результат.</p><details><summary>Текст примера для копирования</summary><pre><code>1. GeoIP | us → DIRECT
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="combined">Сочетание Geosite и GeoIP</h2><p>Geosite с google и GeoIP с us.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Geosite</td><td><code>google</code></td><td class="vpn">VPN</td></tr><tr><td>2</td><td>GeoIP</td><td><code>us</code></td><td class="direct">DIRECT</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>Известный домен Google идёт через VPN даже с адресом из us. Другой известный домен с подходящим IP может пойти напрямую. При неизвестном имени раннее правило Geosite активирует политику VPN раньше совпадения GeoIP.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Geosite | google → VPN
+2. GeoIP | us → DIRECT
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="exception">Исключение из широкого правила</h2><p>DAT не нужен. Подставьте подконтрольные вам имена.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Точный домен</td><td><code>status.example.com</code></td><td class="vpn">VPN</td></tr><tr><td>2</td><td>Суффикс домена</td><td><code>example.com</code></td><td class="block">BLOCK</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>Имя status доступно через VPN. Остальные распознанные имена под суффиксом блокируются. Неизвестные домены по-прежнему могут идти через VPN. Если поставить суффикс первым, исключение не сработает.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Точный домен | status.example.com → VPN
+2. Суффикс домена | example.com → BLOCK
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><h2 id="allowlist">Белый список домена и его поддоменов</h2><p>DAT не нужен. Укажите разрешённый суффикс.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>Суффикс домена</td><td><code>example.org</code></td><td class="vpn">VPN</td></tr></tbody></table></div><p><strong>По умолчанию</strong> BLOCK · <strong>Неизвестный домен</strong> BLOCK</p><p>Только достоверное имя под суффиксом может использовать VPN. Сторонние зависимости могут не работать. Раннее разрешающее IP-правило также пропустит подходящие соединения без имени. Добавляйте его, только если адреса входят в белый список. Проверяйте со свежим DNS-запросом.</p><details><summary>Текст примера для копирования</summary><pre><code>1. Суффикс домена | example.org → VPN
+По умолчанию → BLOCK
+Неизвестный домен → BLOCK</code></pre></details><h2 id="blocklist">Чёрный список домена и известного IP</h2><p>DAT не нужен. Замените учебные значения выбранными адресатами.</p><div class="tablewrap"><table><thead><tr><th>№</th><th>Тип</th><th>Значение</th><th>Действие</th></tr></thead><tbody><tr><td>1</td><td>IP-адрес</td><td><code>192.0.2.7</code></td><td class="block">BLOCK</td></tr><tr><td>2</td><td>Суффикс домена</td><td><code>example.org</code></td><td class="block">BLOCK</td></tr></tbody></table></div><p><strong>По умолчанию</strong> VPN · <strong>Неизвестный домен</strong> VPN</p><p>IP блокируется даже без имени, поскольку стоит первым. Известный совпавший домен блокируется независимо от публичного IP. Остальной захваченный трафик идёт через VPN. Неизвестный домен на адресе вне списка может открыться.</p><details><summary>Текст примера для копирования</summary><pre><code>1. IP-адрес | 192.0.2.7 → BLOCK
+2. Суффикс домена | example.org → BLOCK
+По умолчанию → VPN
+Неизвестный домен → VPN</code></pre></details><p class="notice">BLOCK действует на захваченные соединения во время работы VPN. Ограничения системного жизненного цикла описаны в разделе <a href="../security/">Безопасность</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../dns/">← DNS и FakeIP</a>
+<a rel="next" href="../apply/">Применение изменений и состояния VPN →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

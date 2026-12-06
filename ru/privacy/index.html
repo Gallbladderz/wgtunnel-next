@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Конфиденциальность, лицензии и авторство · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../privacy/" href="../../privacy/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/" aria-current="page">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Конфиденциальность, лицензии и авторство</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#local">Данные на устройстве</a></li><li><a href="#network">Обращения к сети</a></li><li><a href="#licenses">Лицензии и соответствующие исходники</a></li></ul></details>
+<article>
+<h2 id="local">Данные на устройстве</h2>
+<p>В хранилище Android остаются конфигурации и ключи VPN, настройки, профили, история DAT и состояние FakeIP. Раздельная маршрутизация и автоматическое подключение по Wi-Fi используют сведения о приложениях и сетях согласно настройкам. Автоматическое резервирование Android отключено. Экспортированные файлы остаются там, куда вы их сохранили. Журналы могут содержать время событий, версии, параметры сети и endpoint. См. <a href="../backup/">состав резервной копии</a>.</p>
+<h2 id="network">Обращения к сети</h2>
+<ul><li>VPN передаёт трафик настроенному пиру. DIRECT использует физическую сеть. Настроенные резолверы получают отправленные им DNS-запросы. Проверка соединения и пользовательские команды могут обращаться к заданным адресатам.</li><li>Импорт по ссылке обращается к подтверждённому URL. Ручная и периодическая проверка DAT обращаются к выбранному HTTPS-источнику и допустимым перенаправлениям. Сервер получает обычные сетевые и HTTP-метаданные. Автообновление задаётся отдельно для каждой базы.</li><li>Next Beta 1 проверяет GitHub Releases проекта вручную или через планировщик Android. Приложение отбирает совместимые выпуски и файлы, учитывает бета-статус установленной версии и открывает релиз в браузере. APK скачивает и устанавливает пользователь. </li><li>В проверенной сборке не настроена отправка телеметрии и отчётов о сбоях. Ссылки проекта открываются в браузере. Файлы отправляются получателям, которых выбираете вы.</li></ul>
+<p>По вопросам конфиденциальности используйте контакт поддержки в приложении. Для уязвимостей действует <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/SECURITY.md">закрытый порядок сообщения</a>. См. <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/PRIVACY.md">черновик политики конфиденциальности</a>.</p>
+<h2 id="licenses">Лицензии и соответствующие исходники</h2>
+<p>Производные Android и Core WG Tunnel Next распространяются по GPL-3.0-only с сохранением MIT-уведомлений WG Tunnel Зейна Шепке и участников проекта. HEV Tunnel и SOCKS core сохраняют лицензию MIT. Отдельные исполняемые файлы AmneziaWG-tools распространяются с условиями GPLv2 и дополнительными условиями для отдельных файлов, включая сокращённый libmnl под LGPL-2.1-or-later. Среди других лицензий — BSD-3-Clause для lwIP и Go, Apache-2.0 для gVisor и значков Material, SIL OFL 1.1 для Inter.</p>
+<p>В релизе указаны WireGuard LLC и Джейсон Доненфелд, команда Amnezia VPN, Heiher, участники HEV, переводчики и другие авторы исходных проектов. См. <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/LICENSES/README.md">уведомления компонентов</a>, <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/LICENSE">текст GPL</a>, исходные репозитории <a href="https://github.com/wgtunnel/android">WG Tunnel Android</a> и <a href="https://github.com/wgtunnel/core">WG Tunnel Core</a> и <a href="https://github.com/Gallbladderz/wgtunnel-next/releases/download/v1.0.0-beta.1/SOURCE-REVISIONS.md">манифест соответствующих исходников</a>. Точные ревизии можно получить по <a href="../build/">инструкции сборки</a>. У файлов DAT действуют условия их издателей.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../build/">← Сборка из исходников</a>
+
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Справочник правил · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../rules/" href="../../rules/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/" aria-current="page">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Справочник правил</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#ip">Правила по IP</a></li><li><a href="#domain">Доменные правила</a></li><li><a href="#normalization">Нормализация и выражения Go</a></li></ul></details>
+<article>
+<p>Задайте один критерий на правило и выберите действие. Точные правила ставьте перед широкими. Примеры ниже описывают сами совпадения: более раннее правило или проверка адреса могут изменить результат.</p>
+<h2 id="ip">Правила по IP</h2>
+<div class="tablewrap"><table><thead><tr><th>Тип и назначение</th><th>Формат и совпадение</th><th>Несовпадение и частая ошибка</th></tr></thead><tbody>
+<tr><td><strong>GeoIP</strong> · диапазоны от издателя базы</td><td>Выберите GeoIP DAT и категорию, например <code>us</code>. Адрес внутри одного из диапазонов обычной категории совпадёт.</td><td>Адрес вне диапазонов <code>us</code> не совпадёт с обычной категорией. Проверьте версию и признак инверсии. Код страны отражает оценку издателя.</td></tr>
+<tr><td><strong>IP-адрес</strong> · конкретный узел</td><td>Введите IPv4 или IPv6, например <code>192.0.2.7</code> или <code>2001:db8::7</code>. Совпадёт тот же адрес.</td><td><code>192.0.2.8</code> не совпадёт с первым примером. Опустите порт, скобки и маску. Для сайта с меняющимся DNS одного адреса мало.</td></tr>
+<tr><td><strong>Сеть CIDR</strong> · подсеть</td><td>Введите префикс, например <code>192.0.2.0/24</code> или <code>2001:db8:1::/48</code>. <code>192.0.2.7</code> входит в первый диапазон.</td><td><code>192.0.3.7</code> находится за его пределами. После косой черты укажите длину 0–32 для IPv4 или 0–128 для IPv6. Ранний широкий CIDR может перекрыть позднее точное правило.</td></tr></tbody></table></div>
+<h2 id="domain">Доменные правила</h2>
+<div class="tablewrap"><table><thead><tr><th>Тип и назначение</th><th>Формат и совпадение</th><th>Несовпадение и частая ошибка</th></tr></thead><tbody>
+<tr><td><strong>Geosite</strong> · сервис или тематика</td><td>Выберите Geosite DAT и категорию. <code>google</code> может совпасть с <code>www.google.com</code> по доменной записи. Атрибуты позволяют отфильтровать записи.</td><td><code>example.org</code> не входит в исходный список Google. Сторонние зависимости сайта и содержимое разных версий DAT могут различаться.</td></tr>
+<tr><td><strong>Точный домен</strong> · одно имя или исключение</td><td><code>api.example.com</code> совпадёт с <code>API.Example.com.</code> после нормализации.</td><td><code>www.api.example.com</code> и <code>example.com</code> не совпадут. Вводите только имя хоста.</td></tr>
+<tr><td><strong>Суффикс домена</strong> · домен и его поддомены</td><td><code>example.com</code> совпадёт с <code>example.com</code> и <code>api.example.com</code>.</td><td><code>badexample.com</code> и <code>example.com.evil.test</code> не совпадут. Вводите суффикс без <code>*.</code>.</td></tr>
+<tr><td><strong>Ключевое слово</strong> · буквальная подстрока</td><td><code>EXAMPLE</code> совпадёт с <code>cdn.example.com</code> и <code>notexample.test</code>.</td><td><code>sample.test</code> не совпадёт. Границы меток не учитываются, <code>*</code> означает сам символ. Для известного сервиса лучше суффикс.</td></tr>
+<tr><td><strong>Регулярное выражение</strong> · точный шаблон</td><td><code>^api[0-9]+\.example\.com$</code> совпадёт с <code>api42.example.com</code>.</td><td><code>api.example.com</code> и <code>x.api42.example.com</code> не совпадут. Неэкранированная точка означает любой символ, отсутствие якорей позволяет совпасть части имени.</td></tr></tbody></table></div>
+<h2 id="normalization">Нормализация и выражения Go</h2>
+<p>Движок проверяет имя, приводит его к нижнему регистру, преобразует интернациональные имена в ASCII по IDNA и убирает конечную точку. IP-литерал обрабатывается как адрес. Вводите имя без схемы, пути и параметров URL. Суффикс совпадает на границе целой метки. Ключевое слово приводится к нижнему регистру и ищется буквально в ASCII-имени. Для интернациональных доменов используйте соответствующий вариант <code>xn--</code> в ключевых словах и выражениях.</p>
+<p><a href="https://pkg.go.dev/regexp/syntax">Синтаксис Go в стиле RE2</a> поддерживает якоря, альтернативы и классы символов. Проверки соседнего контекста (lookaround) и обратные ссылки не поддерживаются. Регистр шаблона сохраняется, а имя уже приведено к нижнему. Используйте строчные буквы или флаг <code>(?i)</code>. Вводите выражение без ограничителей в виде косых черт.</p>
+<pre><code>^api[0-9]+\.example\.com$</code></pre>
+<p>Если имя неизвестно, см. <a href="../geo-routing/#unknown">политику для неизвестных доменов</a>. Атрибуты Geosite и инверсные категории GeoIP описаны в <a href="../geodata/">справке по базам</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../geo-routing/">← Geo Routing</a>
+<a rel="next" href="../geodata/">GeoIP и Geosite →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

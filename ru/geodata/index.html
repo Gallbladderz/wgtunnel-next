@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>GeoIP и Geosite · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../geodata/" href="../../geodata/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/" aria-current="page">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>GeoIP и Geosite</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#categories">Что означают категории</a></li><li><a href="#attributes">Атрибуты Geosite</a></li><li><a href="#inverse">Инверсный GeoIP и совместимость</a></li></ul></details>
+<article>
+<p>DAT — двоичный файл, который выпускает издатель базы. GeoIP содержит диапазоны IP-адресов, Geosite — имена и шаблоны доменов. База даёт списки, а действие задаёт профиль.</p>
+<h2 id="categories">Что означают категории</h2>
+<p>Категории GeoIP объединяют префиксы IPv4 и IPv6, например <code>us</code> и <code>private</code> в полных наборах. Метка зависит от источников издателя и может отражать регистрацию или владельца сети. CDN, anycast и хостинг могут отдавать для одного домена адреса из разных региональных категорий. По такой метке нельзя надёжно определить физическое местоположение сервера.</p>
+<p>Geosite группирует имена и шаблоны. V2Fly Domain List Community публикует, например, <code>google</code>, <code>openai</code> и <code>category-ads-all</code>. Издатель Xray ведёт несколько выпусков с разным охватом. Например, стандартная Geosite содержит дополнительную категорию <code>located-in-cn</code>. Приложение читает совместимые форматы DAT обоих издателей. Состав категорий, происхождение данных и варианты выпуска различаются. Перед созданием правила ищите категорию именно в установленной версии.</p>
+<h2 id="attributes">Атрибуты Geosite</h2>
+<p>Атрибут — ключ, которым издатель пометил отдельную запись списка. В разделе <strong>Атрибуты Geosite</strong> режим <strong>Требовать</strong> проверяет наличие ключа, даже если его значение равно false. <strong>Исключить</strong> требует отсутствия ключа. <strong>Любое</strong> оставляет запись без фильтра по этому ключу. Все выбранные условия действуют одновременно. Например, если в категории есть ключ <code>ads</code>, требование этого ключа оставит только помеченные записи. Сверьте количество записей: фильтр с нулевым результатом ничего не сопоставит.</p>
+<h2 id="inverse">Инверсный GeoIP и совместимость</h2>
+<p>Некоторые категории помечены как инверсные. Они сопоставляют адреса вне сохранённых диапазонов своего семейства. В настройке <strong>Инверсное сопоставление GeoIP</strong> режим Xray по умолчанию считает семейство без диапазонов несовпадением. V2Fly инвертирует и это несовпадение. Если инверсная категория содержит только IPv4, любой IPv6 не совпадёт в Xray и совпадёт в V2Fly. Настройка распространяется на все инверсные категории профиля. Обычные категории сохраняют смысл. Ставьте инверсное правило после узких исключений и проверяйте оба семейства.</p>
+<p><a href="../databases/">Как импортировать базу и просмотреть категории.</a></p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../rules/">← Справочник правил</a>
+<a rel="next" href="../databases/">Управление базами DAT →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

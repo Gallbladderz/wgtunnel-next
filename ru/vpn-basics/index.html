@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Основы WireGuard и AmneziaWG · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../vpn-basics/" href="../../vpn-basics/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/" aria-current="page">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Основы WireGuard и AmneziaWG</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#config">Что входит в конфигурацию</a></li><li><a href="#protocols">Используйте протокол, который поддерживает пир</a></li><li><a href="#routing">AllowedIPs и Geo Routing</a></li></ul></details>
+<article>
+<h2 id="config">Что входит в конфигурацию</h2>
+<p>VPN-туннель — зашифрованный канал между телефоном и удалённым пиром. Пир — другая сторона соединения WireGuard, которую определяет открытый ключ. Endpoint — доступное имя или IP-адрес пира и его UDP-порт. У телефона есть собственный закрытый ключ. Сохраняйте ключи и параметры провайдера в исходном виде, пока администратор пира не попросит их изменить.</p>
+<div class="tablewrap"><table><thead><tr><th>Параметр</th><th>Назначение</th></tr></thead><tbody><tr><td>AllowedIPs</td><td>IP-префиксы, привязанные к пиру. Они помогают выбрать пир для исходящего пакета и ограничивают адреса отправителя во входящих пакетах. В обычном туннеле они, как правило, задают диапазоны адресатов, которые покрывает VPN.</td></tr><tr><td>DNS</td><td>Выбирает сервер, который преобразует доменные имена в IP-адреса. Для корпоративного туннеля может понадобиться DNS, указанный администратором.</td></tr><tr><td>Endpoint</td><td>Адрес доставки зашифрованного трафика. Если он указан именем, DNS может понадобиться ещё до запуска туннеля.</td></tr></tbody></table></div>
+<h2 id="protocols">Используйте протокол, который поддерживает пир</h2>
+<p>WireGuard использует стандартный формат пакетов. AmneziaWG построен на WireGuard и добавляет настраиваемые параметры маскировки пакетов. Импортируйте параметры, предназначенные для выбранного пира. WG Tunnel Next — клиент. Конфигурацию или доступ выдаёт провайдер либо администратор, также можно поднять свой пир.</p>
+<h2 id="routing">AllowedIPs и Geo Routing</h2>
+<p><code>10.20.0.0/16</code> — пример диапазона IP-адресов, например офисной сети. Полные маршруты <code>0.0.0.0/0, ::/0</code> охватывают все адреса IPv4 и IPv6. Geo Routing требует один пир и полные маршруты: сперва он получает соединения, затем выбирает VPN, DIRECT или BLOCK для каждого адресата. Ограничение AllowedIPs несколькими подсетями — отдельная возможность обычного VPN. <a href="../geo-routing/">Как профиль выбирает действие.</a></p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../quick-start/">← Быстрый старт</a>
+<a rel="next" href="../geo-routing/">Geo Routing →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

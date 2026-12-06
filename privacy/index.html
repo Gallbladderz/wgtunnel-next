@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Privacy, licenses and attribution · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/privacy/" href="../ru/privacy/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/" aria-current="page">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Privacy, licenses and attribution</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#local">Data on the device</a></li><li><a href="#network">Network requests</a></li><li><a href="#licenses">Licenses and matching source</a></li></ul></details>
+<article>
+<h2 id="local">Data on the device</h2>
+<p>Android app storage holds VPN configurations and keys, preferences, routing profiles, DAT history and FakeIP state. Split tunneling and Wi-Fi auto-tunnel use information about apps or networks as their settings require. Android automatic app backup is disabled. User exports persist at the chosen destination. Logs can reveal timestamps, versions, endpoint or network details. See <a href="../backup/">what backups include</a>.</p>
+<h2 id="network">Network requests</h2>
+<ul><li>VPN traffic reaches the configured peer. DIRECT uses the physical network. Configured resolvers see the DNS requests sent to them. Connectivity checks and shell hooks may contact user-configured destinations.</li><li>Link-based import contacts the confirmed URL. Manual and periodic DAT checks contact the configured HTTPS host and permissible redirects. Hosts receive usual connection and HTTP metadata. Auto-update is per source.</li><li>Next Beta 1 can check the project’s GitHub Releases API manually and through an Android scheduled worker. It filters compatible versions and assets, including beta eligibility from the installed version, and opens the release in your browser. You download and install the APK yourself. </li><li>The release review found no configured telemetry or crash-report uploads. Opening project links hands them to the browser. Shared files go to the recipient you choose.</li></ul>
+<p>For privacy questions use the app’s support contact. For vulnerabilities follow the <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/SECURITY.md">private security reporting instructions</a>. See the project’s <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/PRIVACY.md">privacy draft</a>.</p>
+<h2 id="licenses">Licenses and matching source</h2>
+<p>WG Tunnel Next Android and Core derivatives are GPL-3.0-only with the original MIT notices for WG Tunnel by Zane Schepke and contributors preserved. HEV Tunnel and SOCKS core retain MIT terms. The distribution includes separately licensed AmneziaWG-tools executables with GPLv2 terms and other per-file terms, including minimized libmnl under LGPL-2.1-or-later. Examples of other notices include BSD-3-Clause for lwIP and Go, Apache-2.0 for gVisor and Material icons, and SIL OFL 1.1 for Inter.</p>
+<p>The release credits WireGuard LLC and Jason A. Donenfeld, the Amnezia VPN team, Heiher, HEV contributors, translators and other upstream authors. For details see <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/LICENSES/README.md">component notices</a>, the <a href="https://github.com/Gallbladderz/wgtunnel-next/blob/v1.0.0-beta.1/LICENSE">GPL text</a>, the upstream <a href="https://github.com/wgtunnel/android">WG Tunnel Android</a> and <a href="https://github.com/wgtunnel/core">WG Tunnel Core</a> repositories and the <a href="https://github.com/Gallbladderz/wgtunnel-next/releases/download/v1.0.0-beta.1/SOURCE-REVISIONS.md">corresponding source manifest</a>. Follow <a href="../build/">the build page</a> to retrieve the exact revisions. Publisher DAT files have their own licensing terms.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../build/">← Build from source</a>
+
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Устранение неполадок · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../troubleshooting/" href="../../troubleshooting/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/" aria-current="page">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Устранение неполадок</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#connection">Туннель активен, а сайты не открываются</a></li><li><a href="#rules">Не работает домен, правило или DIRECT</a></li><li><a href="#data">Импорт, обновление и восстановление DAT</a></li><li><a href="#diagnostics">Приложение зависает, закрывается или сообщает об ошибке</a></li><li><a href="#updates">GitHub недоступен</a></li></ul></details>
+<article>
+<h2 id="connection">Туннель активен, а сайты не открываются</h2>
+<ol><li>Отправьте трафик и проверьте, появилось ли недавнее рукопожатие. Сверьте endpoint и ключи с администратором пира. Проверьте доступность интернета и выбранной физической сети. Статус «Активно» говорит об установке рабочей сессии Geo.</li><li>Если пир недоступен, проверьте его известным рабочим клиентом или попросите администратора проверить endpoint и доступность UDP. Если отдельно проверяете обычный VPN, учтите изменение режима захвата. VPN не переключается на DIRECT. После смены сети дождитесь переподключения и повторите запрос.</li><li>Проверьте DNS туннеля, сообщение об ошибке и разрешение Android на VPN. Рукопожатие есть, а имена не разрешаются — проверьте <a href="../dns/#resolvers">резолвер и режим DNS</a>.</li></ol>
+<h2 id="rules">Не работает домен, правило или DIRECT</h2>
+<div class="tablewrap"><table><thead><tr><th>Симптом</th><th>Что проверить по порядку</th></tr></thead><tbody><tr><td>Домен не совпадает</td><td>Сверьте точное имя или суффикс, порядок, включённость, нужную категорию и фильтры. Учтите все домены сайта. Повторите со свежим DNS и новым соединением. Кэш реальных адресов и собственный зашифрованный DNS могут обходить определение имени.</td></tr><tr><td>Правила не применились</td><td>Сохраните, проверьте выбранный профиль и переключатель Geo в туннеле и нажмите «Применить изменения». Посмотрите активную ревизию и сообщение об ошибке.</td></tr><tr><td>Не работает «Частный DNS»</td><td>Проверьте, не указан ли в Android строгий режим с именем сервера и не использует ли приложение свой DoH/DoT. Выберите совместимый режим с учётом требований к защите. Проверьте доступность резолвера, сохраняя нужное действие профиля по умолчанию.</td></tr><tr><td>Не работает DIRECT</td><td>Проверьте, выбрал ли профиль DIRECT с учётом ранних правил и политики неизвестных доменов. Убедитесь, что физическая сеть и нужное семейство доступны. Geo Routing в релизе отклоняет частные LAN-адреса даже при DIRECT.</td></tr></tbody></table></div>
+<h2 id="data">Импорт, обновление и восстановление DAT</h2>
+<div class="tablewrap"><table><thead><tr><th>Симптом</th><th>Что проверить по порядку</th></tr></thead><tbody><tr><td>Категории нет</td><td>Откройте «Категории» в нужной установленной базе и версии. Сверьте имя, тип и фильтры. Найдите выпуск издателя с нужной записью или выберите другое подходящее правило.</td></tr><tr><td>Импорт не удался</td><td>Проверьте, что это исходный DAT. Сверьте хеш. Если тип неоднозначен, выберите GeoIP или Geosite вручную. Перед импортом получите DAT из архива, если файл распространяется в сжатом виде.</td></tr><tr><td>Обновление не удалось</td><td>Проверьте ссылку на файл, TLS, публичный адрес, доверенный хеш и маршрут по активному профилю. Сверьте интервал и статус тарификации сети в Android. При неверном обновлении прежняя рабочая версия сохраняется.</td></tr><tr><td>После восстановления профиль не находит DAT</td><td>Импортируйте нужные DAT, проверьте тип и хеш. Заново выберите базы и категории в затронутых правилах. Сохраните перед активацией.</td></tr><tr><td>DAT обновился, а поведение прежнее</td><td>Сравните выбранные и активные версии. Примените изменения и создайте новое соединение. Проверьте, изменилась ли сама категория.</td></tr></tbody></table></div>
+<h2 id="diagnostics">Приложение зависает, закрывается или сообщает об ошибке</h2>
+<p>Запишите время, версию Android, версию приложения и действие перед сбоем. При возможности откройте <strong>Журналы</strong> и выберите <strong>Экспорт журналов</strong>. Зафиксируйте сохранённую и активную ревизии, протокол, тип сети и точный текст ошибки. Попробуйте открыть приложение заново или повторить проблему в контролируемых условиях. Сохраняйте данные приложения и состояние FakeIP.</p>
+<p>В публичном <a href="https://github.com/Gallbladderz/wgtunnel-next/issues">GitHub Issue</a> опишите ожидаемый результат, фактическое поведение, короткие шаги и обезличенные выдержки. Уберите закрытые и предварительно согласованные ключи, токены, endpoint, личные и внутренние адреса или имена, SSID, пути, полные конфигурации и необработанные bugreport. Для уязвимостей используйте <a href="../security/">закрытый канал</a>.</p>
+<h2 id="updates">GitHub недоступен</h2>
+<p>Проверьте, открывается ли страница Releases в браузере через разрешённую сеть. Повторите попытку, когда доступ вернётся, и <a href="../installation/#verify">проверьте хеш и подпись</a>. Ошибка проверки не подтверждает, что у вас самая свежая версия.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../compatibility/">← Совместимость и ограничения</a>
+<a rel="next" href="../faq/">Частые вопросы →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

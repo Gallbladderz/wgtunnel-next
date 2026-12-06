@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Резервное копирование и перенос · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../backup/" href="../../backup/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/" aria-current="page">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Резервное копирование и перенос</h1>
+
+<article>
+<h2 id="methods">Выберите, что переносить</h2>
+<div class="tablewrap"><table><thead><tr><th>Способ</th><th>Что переносится</th></tr></thead><tbody><tr><td>Экспорт туннелей</td><td>Выберите туннели в списке и используйте экспорт. Доступен и экспорт группы. В новой установке нажмите <strong>Добавить из файла или архива</strong>. Конфигурация может содержать закрытый и предварительно согласованный ключи.</td></tr><tr><td>Экспорт профиля</td><td>В сохранённом профиле выберите <strong>Экспортировать профиль</strong>. JSON хранит правила, настройки и описания требуемых DAT. Ключей туннеля и содержимого DAT в нём нет. В списке профилей нажмите <strong>Импортировать профиль</strong> и назначьте его нужному туннелю.</td></tr><tr><td>Резервная копия приложения</td><td>База Room с туннелями, сохранёнными профилями и правилами, назначениями и переключателями Geo Routing. Архив исключает DAT и историю их версий, состояние FakeIP, журналы и разрешение Android на VPN. После переноса проверьте настройки, зависящие от устройства.</td></tr></tbody></table></div>
+<h2 id="restore">Сохранение и восстановление</h2>
+<ol><li>Откройте <strong>Настройки → Резервное копирование → Резервирование данных</strong> и сохраните архив. Лучше задать пароль. Он защищает запись базы, манифест остаётся читаемым. Храните пароль и копию в безопасном месте.</li><li>Перед восстановлением остановите туннели и автостарт, чтобы туннель не включился во время операции. Если действует блокировка приложения или постоянный VPN Android, сначала оцените последствия для защиты: восстановление требует остановки активной защиты. Сохраните текущие данные целевой установки, поскольку восстановление заменяет её базу.</li><li>Выберите восстановление из резервной копии, укажите архив и введите пароль, если потребуется. После перезапуска проверьте список туннелей и назначения профилей.</li><li>Импортируйте или скачайте нужные DAT снова. При импорте профиля сопоставьте зависимости по типу и хешу, если он доступен. Для восстановленных профилей с отсутствующим идентификатором DAT откройте правила, выберите импортированную базу и категорию и сохраните. При замене на более новую версию перепроверьте категории, фильтры и действия перед применением.</li><li>Проверьте разрешение на VPN, автостарт и выбранный профиль. Запустите туннель, инициализируйте FakeIP по запросу новой установки и проверьте результат перед удалением старой установки или экспорта.</li></ol>
+<p class="notice">Храните экспорт конфигураций и незашифрованные копии как пароли. Не выкладывайте их в публичные Issues, чаты и общие папки. Защитите зашифрованные архивы и храните пароли отдельно.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../apply/">← Применение изменений и состояния VPN</a>
+<a rel="next" href="../security/">Безопасность и границы защиты →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

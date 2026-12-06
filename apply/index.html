@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Applying changes and VPN states · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/apply/" href="../ru/apply/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/" aria-current="page">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Applying changes and VPN states</h1>
+
+<article>
+<h2 id="revisions">Saved and active revisions</h2>
+<p>Saving writes a revision to storage. Starting a tunnel builds an active snapshot of that profile and the referenced DAT versions. While the VPN runs, an edited profile, changed assignment or updated DAT can put it in <strong>Restart required</strong> (<code>PendingRestart</code>). Diagnostics can then show different saved and active revisions or different DAT versions.</p>
+<ol><li>Save the profile. Open the tunnel’s Geo Routing settings.</li><li>Choose <strong>Apply changes</strong>, review the confirmation and continue. Compatible in-place Apply keeps Android’s TUN capture but replaces the routing session. Existing TCP/UDP flows may close and applications may reconnect.</li><li>Verify the active revision and <strong>Active DAT versions</strong> in diagnostics. If settings changed beyond what in-place Apply accepts, follow the displayed restart guidance. A full stop/start, tunnel switch or TUN recreation can interrupt capture.</li></ol>
+<h2 id="states">Read the tunnel state</h2>
+<div class="tablewrap"><table><thead><tr><th>Status</th><th>Meaning and what to check</th></tr></thead><tbody><tr><td>Preparing / Tunnel stopped</td><td>Activation is in progress, or the tunnel is enabled for Geo but has not started. Check errors and assigned profile.</td></tr><tr><td>Active</td><td>The routing session is installed. Check handshake and actual traffic separately to confirm the peer is reachable.</td></tr><tr><td>Waiting for network / Reconnecting Geo Routing</td><td>The physical network went away or changed. Recovery rebuilds routing using the applied snapshot and current network. Existing connections can break. Start a fresh request after recovery.</td></tr><tr><td>Geo Routing blocked</td><td>Recovery or activation could not safely resume. Check network and tunnel configuration, then retry with Apply changes if offered.</td></tr></tbody></table></div>
+<p>Wi-Fi to mobile handover and the reverse can invalidate DNS and connections. During supported recovery the existing TUN stays in place. A peer outage can leave the status Active: VPN flows have no DIRECT fallback, BLOCK remains blocked and permitted DIRECT can continue over a healthy physical network. See <a href="../security/">security boundaries</a> and <a href="../troubleshooting/#connection">handshake troubleshooting</a>.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../examples/">← Practical routing examples</a>
+<a rel="next" href="../backup/">Backup and migration →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

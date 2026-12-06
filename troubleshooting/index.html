@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-index="../assets/search-en.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Troubleshooting · WG Tunnel Next</title>
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script defer src="../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Project links">
+<a class="language" data-page="../ru/troubleshooting/" href="../ru/troubleshooting/" hreflang="ru" lang="ru" aria-label="Русский">RU</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Documentation sections</summary>
+<nav aria-label="Documentation sections">
+<a href="../">Home</a>
+<a href="../installation/">Installation</a>
+<a href="../quick-start/">Quick start</a>
+<a href="../vpn-basics/">WireGuard and AmneziaWG basics</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Rule reference</a>
+<a href="../geodata/">GeoIP and Geosite</a>
+<a href="../databases/">Manage DAT databases</a>
+<a href="../dns/">DNS and FakeIP</a>
+<a href="../examples/">Practical routing examples</a>
+<a href="../apply/">Applying changes and VPN states</a>
+<a href="../backup/">Backup and migration</a>
+<a href="../security/">Security and protection boundaries</a>
+<a href="../compatibility/">Compatibility and limits</a>
+<a href="../troubleshooting/" aria-current="page">Troubleshooting</a>
+<a href="../faq/">FAQ</a>
+<a href="../architecture/">Technical architecture</a>
+<a href="../build/">Build from source</a>
+<a href="../privacy/">Privacy, licenses and attribution</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Search documentation</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="For example: DAT version"><button type="submit">Search</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Troubleshooting</h1>
+<details class="toc" open><summary>On this page</summary><ul><li><a href="#connection">Tunnel is active, but websites fail</a></li><li><a href="#rules">One domain, rule or DIRECT fails</a></li><li><a href="#data">DAT import, updates and restore</a></li><li><a href="#diagnostics">App freezes, exits or reports a runtime error</a></li><li><a href="#updates">GitHub cannot be reached</a></li></ul></details>
+<article>
+<h2 id="connection">Tunnel is active, but websites fail</h2>
+<ol><li>Check for a recent handshake after sending traffic, then confirm the endpoint and keys with the peer operator. Check whether ordinary internet and the chosen physical network are available. Active indicates that Geo Routing installed a session.</li><li>If the peer is unreachable, use a known working client or ask the operator to check the endpoint and UDP reachability. If you test the ordinary tunnel separately, consider the change in capture first. VPN cannot fall back to DIRECT. If the network just changed, wait for reconnect and start a fresh request.</li><li>Check the configured tunnel DNS, displayed error and VPN Android permission. A healthy handshake with failed name lookups can indicate a resolver issue. Review <a href="../dns/#resolvers">DNS modes</a>.</li></ol>
+<h2 id="rules">One domain, rule or DIRECT fails</h2>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Check in order</th></tr></thead><tbody><tr><td>A specific domain does not match</td><td>Check exact name vs suffix, order and enabled flags. Check all domains the site uses, selected category and filters. Then try fresh DNS and new connections. A cached real address or app-owned encrypted DNS may bypass name attribution.</td></tr><tr><td>Rules did not apply</td><td>Save, confirm the tunnel has the intended profile and Geo enabled, then choose Apply changes. Inspect the active revision and error message.</td></tr><tr><td>Private DNS fails</td><td>Check whether Android uses Strict/hostname mode and whether the app has independent DoH/DoT. Use your security requirements to choose a supported DNS/tunnel configuration. Check resolver reachability without changing the routing default.</td></tr><tr><td>DIRECT fails</td><td>Check if the flow got DIRECT or was handled by an earlier rule or unknown-domain policy. Verify the underlay and address family. Release Geo Routing rejects private LAN targets even when a rule selects DIRECT.</td></tr></tbody></table></div>
+<h2 id="data">DAT import, updates and restore</h2>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Check in order</th></tr></thead><tbody><tr><td>Missing category</td><td>Open Categories in the actual installed database and version. Check spelling, type and filters. Find a publisher edition that contains the entry or choose a supported selector.</td></tr><tr><td>Cannot import</td><td>Confirm the file contains raw DAT bytes. Check integrity and explicitly select GeoIP or Geosite for an ambiguous file. Avoid importing HTML, archives or compressed assets directly.</td></tr><tr><td>Cannot update</td><td>Check the asset URL, TLS/public destination, trusted hash and route under the active profile. Check auto-update interval and whether Android considers the network unmetered. The previous working version is retained on invalid updates.</td></tr><tr><td>Profile says DAT missing after restore</td><td>Import the required DAT, verify type and hash, then remap the affected rules and reselect categories. Save before activation.</td></tr><tr><td>Database updated but routing unchanged</td><td>Compare selected and active DAT versions. Use Apply changes and test a new connection. Check whether the relevant category actually changed.</td></tr></tbody></table></div>
+<h2 id="diagnostics">App freezes, exits or reports a runtime error</h2>
+<p>Record the time, Android version, app version and action just before the failure. If possible, open <strong>Logs</strong> and use <strong>Export logs</strong>. Note saved and active revisions, tunnel protocol, network type and the exact message. Reopening the app or using a controlled reproduction is preferable to clearing app data or FakeIP storage.</p>
+<p>For a public <a href="https://github.com/Gallbladderz/wgtunnel-next/issues">GitHub Issue</a>, describe expected and observed behavior, minimal steps and redacted excerpts. Remove private and preshared keys, tokens, endpoint and personal/internal addresses or names, SSIDs, paths, full configurations and raw bugreports. Send security reports through the <a href="../security/">private channel</a>.</p>
+<h2 id="updates">GitHub cannot be reached</h2>
+<p>Check whether your browser can reach the project’s Releases page over an allowed network. Try again when access returns and verify the downloaded file with <a href="../installation/#verify">both checks</a>. A failed update lookup does not indicate that the installed app is up to date.</p>
+</article>
+<footer><nav aria-label="Adjacent sections">
+<a rel="prev" href="../compatibility/">← Compatibility and limits</a>
+<a rel="next" href="../faq/">FAQ →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

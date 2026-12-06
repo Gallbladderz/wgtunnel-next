@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>Быстрый старт · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../quick-start/" href="../../quick-start/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/" aria-current="page">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>Быстрый старт</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#ordinary">1–2. Импортируйте и проверьте туннель</a></li><li><a href="#configure">3–8. Создайте и назначьте профиль</a></li><li><a href="#activate">9–12. Запустите, проверьте и внесите изменения</a></li></ul></details>
+<article>
+<p>Подготовьте конфигурацию WireGuard или AmneziaWG из доверенного источника. Для примера понадобится Android 10 или новее и туннель в пользовательском режиме с одним пиром и полными AllowedIPs для IPv4 и IPv6.</p>
+<h2 id="ordinary">1–2. Импортируйте и проверьте туннель</h2>
+<ol><li>Откройте <strong>Туннели</strong>, нажмите плюс и нажмите <strong>Добавить из файла или архива</strong>. В системном окне выберите свой <code>.conf</code>. Подходящую конфигурацию можно также импортировать по QR-коду из того же меню. Храните конфигурацию в секрете.</li><li>Включите туннель и подтвердите запрос Android. Пока Geo Routing выключен, откройте заведомо доступный через туннель сайт и проверьте время последнего рукопожатия пира после передачи трафика. Если проверка не прошла, сначала <a href="../troubleshooting/#connection">восстановите обычное подключение</a>. Для первой настройки Geo остановите туннель.</li></ol>
+<h2 id="configure">3–8. Создайте и назначьте профиль</h2>
+<ol start="3"><li>Откройте вкладку <strong>Geo Routing</strong> со значком глобуса.</li><li>Перейдите в <strong>Базы GeoIP и Geosite</strong>. Нажмите <strong>Импортировать локальный DAT</strong> или <strong>Добавить HTTPS-источник</strong>. Для примера понадобится Geosite с категорией <code>google</code>. База GeoIP нужна для категорий адресов, здесь она необязательна. <a href="../databases/">Как найти DAT и проверить его содержимое.</a></li><li>Вернитесь в <strong>Профили маршрутизации</strong>, нажмите <strong>Создать профиль</strong> и дайте ему имя.</li><li>Нажмите <strong>Добавить правило</strong>. Выберите <strong>Geosite</strong>, импортированную базу, категорию <code>google</code> и действие <strong>VPN</strong>. Выше добавьте временное правило <strong>Суффикс домена</strong> <code>example.org</code> → <strong>BLOCK</strong>.</li><li>Задайте VPN как <strong>Действие по умолчанию</strong>. В разделе <strong>Дополнительные параметры</strong> задайте VPN в поле <strong>Политика для неизвестных доменов</strong>. Нажмите кнопку сохранения в верхней панели.</li><li>На вкладке <strong>Туннели</strong> откройте настройки туннеля и экран <strong>Geo Routing</strong>. Нажмите <strong>Выбрать профиль</strong> и укажите сохранённый профиль.</li></ol>
+<h2 id="activate">9–12. Запустите, проверьте и внесите изменения</h2>
+<ol start="9"><li>Включите переключатель <strong>Включить Geo Routing</strong>.</li><li>Запустите туннель. Если при первой настройке появится запрос, нажмите <strong>Инициализировать FakeIP и запустить</strong>. Подтвердите разрешение Android на работу VPN, если система его запросит.</li><li>Откройте <strong>Диагностика Geo Routing</strong> и проверьте активный профиль и ревизию. Создайте новые соединения после свежего DNS-запроса. Проверьте известный сайт через туннель и временное правило BLOCK. Если тестовый сайт всё равно открывается, проверьте <a href="../dns/#limits">ограничения DNS</a> и активную ревизию.</li><li>Удалите временное правило или отредактируйте профиль и нажмите <strong>Сохранить</strong>. В настройках Geo Routing туннеля выберите <strong>Применить изменения</strong>. Подтвердите действие и проверьте новую активную ревизию. Сохранение обновляет запись профиля. См. <a href="../apply/">применение изменений</a>.</li></ol>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../installation/">← Установка</a>
+<a rel="next" href="../vpn-basics/">Основы WireGuard и AmneziaWG →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>

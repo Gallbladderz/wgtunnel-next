@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru" data-index="../../assets/search-ru.json" data-home="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f0d13">
+<title>DNS и FakeIP · WG Tunnel Next</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script defer src="../../assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">К содержанию</a>
+<header><div class="top">
+<a class="brand" href="../"><img src="../../assets/icon.svg" alt="" width="34" height="34">WG Tunnel Next</a>
+<nav class="headlinks" aria-label="Ссылки проекта">
+<a class="language" data-page="../../dns/" href="../../dns/" hreflang="en" lang="en" aria-label="English">EN</a>
+<a href="https://github.com/Gallbladderz/wgtunnel-next">GitHub</a><a href="https://github.com/Gallbladderz/wgtunnel-next/releases">Releases</a><a href="https://github.com/Gallbladderz/wgtunnel-next/issues">Issues</a>
+</nav></div></header>
+<div class="layout">
+<aside class="sidebar"><details open><summary>Разделы документации</summary>
+<nav aria-label="Разделы документации">
+<a href="../">Главная</a>
+<a href="../installation/">Установка</a>
+<a href="../quick-start/">Быстрый старт</a>
+<a href="../vpn-basics/">Основы WireGuard и AmneziaWG</a>
+<a href="../geo-routing/">Geo Routing</a>
+<a href="../rules/">Справочник правил</a>
+<a href="../geodata/">GeoIP и Geosite</a>
+<a href="../databases/">Управление базами DAT</a>
+<a href="../dns/" aria-current="page">DNS и FakeIP</a>
+<a href="../examples/">Примеры маршрутизации</a>
+<a href="../apply/">Применение изменений и состояния VPN</a>
+<a href="../backup/">Резервное копирование и перенос</a>
+<a href="../security/">Безопасность и границы защиты</a>
+<a href="../compatibility/">Совместимость и ограничения</a>
+<a href="../troubleshooting/">Устранение неполадок</a>
+<a href="../faq/">Частые вопросы</a>
+<a href="../architecture/">Техническая архитектура</a>
+<a href="../build/">Сборка из исходников</a>
+<a href="../privacy/">Конфиденциальность, лицензии и авторство</a>
+</nav></details></aside>
+<main id="content" tabindex="-1">
+<section class="search" hidden>
+<form role="search"><label for="q">Поиск по документации</label>
+<input id="q" name="q" type="search" autocomplete="off" placeholder="Например: ревизия DAT"><button type="submit">Найти</button></form>
+<p role="status"></p><ol></ol>
+</section>
+
+<h1>DNS и FakeIP</h1>
+<details class="toc" open><summary>На этой странице</summary><ul><li><a href="#flow">Как FakeIP связывает соединение с именем</a></li><li><a href="#resolvers">Кто отвечает на DNS-запросы</a></li><li><a href="#limits">Когда имя может остаться неизвестным</a></li><li><a href="#fip3">Как работает FIP3</a></li></ul></details>
+<article>
+<p>DNS работает как справочник адресов. Когда вы открываете сайт, браузер спрашивает у DNS-сервера IP-адрес и подключается к нему. Обычный WireGuard маршрутизирует адреса. Один адрес могут делить многие домены, поэтому по одному IP не всегда понятно, какой сайт вы открыли.</p>
+<h2 id="flow">Как FakeIP связывает соединение с именем</h2>
+<p>Допустим, браузер запрашивает <code>example.org</code>. При включённом Geo Routing виртуальный DNS возвращает локальный адрес-заменитель и запоминает имя. Браузер подключается к этому адресу. Движок узнаёт его, определяет реальный адрес назначения и проверяет правила по порядку. Он отправит соединение через VPN, напрямую по DIRECT или остановит его по BLOCK.</p>
+<figure><pre>Приложение запрашивает example.org по DNS
+          ↓
+Виртуальный DNS возвращает адрес-заменитель
+          ↓
+Приложение подключается к этому адресу
+          ↓
+Geo Routing находит имя и реальный IP
+          ↓
+Правила профиля → VPN / DIRECT / BLOCK</pre><figcaption>FakeIP сохраняет связь с именем. TLS по-прежнему соединяет приложение и сайт.</figcaption></figure>
+<p>FakeIP меняет начальный адрес подключения на телефоне. Сеанс HTTPS и проверка сертификата остаются между клиентом и сайтом. WG Tunnel Next не расшифровывает трафик сайтов методом TLS MITM.</p>
+<h2 id="resolvers">Кто отвечает на DNS-запросы</h2>
+<div class="tablewrap"><table><thead><tr><th>Режим</th><th>Работа с Geo Routing</th></tr></thead><tbody><tr><td>Обычный DNS (Plain)</td><td>Настроенный DNS через VPN. Запрос идёт по UDP, усечённый ответ можно повторить по TCP.</td></tr><tr><td>DNS over HTTPS (DoH)</td><td>DNS-запросы внутри HTTPS к настроенному серверу через VPN. Сертификат HTTPS проверяется.</td></tr><tr><td>DNS over TLS (DoT)</td><td>DNS-запросы в отдельном TLS-соединении к настроенному серверу через VPN. Сертификат проверяется.</td></tr><tr><td>Local</td><td>Использует DNS Android в выбранной физической сети, если конфигурация Geo разрешает этот путь и Android предоставляет подходящий резолвер.</td></tr><tr><td>Split</td><td>Настроенные суффиксы выбирают Local или заданный транспорт DNS через VPN. Для Local действуют те же требования к физической сети.</td></tr></tbody></table></div>
+<p>Это варианты вышестоящего DNS для WG Tunnel Next. Браузер может использовать свой DoH или DoT независимо от выбранного режима. Публичный DNS через VPN может не знать внутренних имён организации. При сбое заданного транспорта Geo не подставляет другой автоматически.</p>
+<h2 id="limits">Когда имя может остаться неизвестным</h2>
+<ul><li>Строгий «Частный DNS» Android с именем сервера не поддерживается для системного FakeIP. Режим «Автоматически» сохранил FakeIP в проверке на эмуляторе, но поведение зависит от Android и сети.</li><li>Собственный зашифрованный DNS приложений, закэшированные реальные адреса, обращения по IP и особенности отдельных DNS-записей могут помешать определению имени. Для A и AAAA действуют отдельные привязки. Универсального восстановления имени из TLS или содержимого трафика нет.</li><li>При недостоверном имени результат может изменить <a href="../geo-routing/#unknown">политика для неизвестных доменов</a>. Проверяйте со свежим DNS-запросом и новым соединением. Для QUIC также важен исходный путь DNS.</li></ul>
+<h2 id="fip3">Как работает FIP3</h2>
+<p>Локальный каталог FIP3 закрепляет адрес-заменитель за нормализованным именем и семейством адресов. Он записывает хеши с ключом и состояние выдачи в приватное хранилище вне резервных копий. Активные привязки и реальные DNS-ответы имеют срок действия. После перезапуска успешный новый DNS-запрос активирует привязку для текущей сети. Старый адрес сам по себе не разрешает соединение.</p>
+<p>Перед выдачей нового ответа система подтверждает привязку на диске и сохраняет адрес за тем же именем в пределах сохранённого состояния установки. При старте данные проверяются. Повреждение может остановить запуск, а исчерпание адресов или каталога — остановить выдачу для новых имён в одном семействе. Известные имена могут продолжить работать. Сброс данных приложения удаляет это состояние. При ошибках откройте <a href="../troubleshooting/#diagnostics">диагностику</a>.</p>
+</article>
+<footer><nav aria-label="Соседние разделы">
+<a rel="prev" href="../databases/">← Управление базами DAT</a>
+<a rel="next" href="../examples/">Примеры маршрутизации →</a>
+</nav><p>WG Tunnel Next · 1.0.0 Beta 1</p></footer>
+</main></div>
+</body></html>
